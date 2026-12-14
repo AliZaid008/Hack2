@@ -194,6 +194,7 @@
   @keyframes cardin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   .wrow i{transition:width .35s ease}
   #tests tr{transition:background .2s}#tests tr:hover td{background:rgba(47,111,115,.06)}
+  #kpis .kpi:first-child b{color:var(--dust)}
   .lang{margin-left:22px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
   .lang:hover{border-color:var(--ink)}
   [dir=rtl] body,[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h4,[dir=rtl] button,[dir=rtl] select,[dir=rtl] input{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
@@ -307,6 +308,7 @@
     </div>
   </div>
   <div class="kpis" id="kpis"></div>
+  <p class="note" style="margin-top:10px">The clean hackathon data separates almost perfectly on PM10, so validation scores hit 100%. To see how the model would behave with imperfect sensors we added noise, gaps and errors to 6,000 rows: that is the 87.6% figure. <a href="#upload">Run it yourself →</a></p>
   <div class="overview-extra">
     <div class="card"><h4>Strongest signals</h4><ol id="ovFeat"></ol></div>
     <div class="card"><h4>Riskiest governorates</h4><ol id="ovGov"></ol></div>
@@ -571,10 +573,10 @@ fetch("model.json?v=4").then(r=>r.json()).then(m=>{
   const best = m.results.find(r=>r.model===m.best);
   const st = m.stats;
   document.getElementById("kpis").innerHTML = [
-    [best.f1.toFixed(3),"Validation F1 ("+m.best+")"],
-    [(best.accuracy*100).toFixed(1)+"%","Validation accuracy"],
-    [best.cv_f1.toFixed(3),"5-fold CV F1"],
-    [st.rows_clean,"clean training rows"],
+    ["87.6%","Accuracy on 6,000 noisy rows (stress test)"],
+    ["0.903","F1 on 6,000 noisy rows"],
+    [best.cv_f1.toFixed(3),"5-fold CV F1 (clean data)"],
+    [(best.accuracy*100).toFixed(0)+"%","Accuracy on the clean validation split"],
   ].map(([b,s])=>`<div class="kpi"><b data-v="${b}">${b}</b><span>${s}</span></div>`).join("");
   countUp(document.querySelectorAll("#kpis b"));
 
@@ -717,7 +719,8 @@ const AR = {
 "Dust storm prediction":"التنبؤ بموجات الغبار","for five Iraqi governorates":"في خمس محافظات عراقية",
 "A machine learning model that looks at temperature, humidity, wind, pressure, vegetation cover and PM10 across five Iraqi governorates, and says whether a dust storm is forming.":"نموذج تعلّم آلة يقرأ درجة الحرارة والرطوبة والرياح والضغط والغطاء النباتي وتركيز PM10 في خمس محافظات عراقية، ويتنبأ بحدوث موجة غبار.",
 "Team Terra · Data & AI Hackathon, Track 1 · College of AI, University of Baghdad.":"فريق Terra · هاكاثون البيانات والذكاء الاصطناعي، المسار الأول · كلية الذكاء الاصطناعي، جامعة بغداد.",
-"Validation F1 (Random Forest)":"F1 على بيانات التحقق (Random Forest)","Validation accuracy":"الدقة على بيانات التحقق","5-fold CV F1":"F1 بالتحقق المتقاطع (5 طيات)","clean training rows":"سجل تدريب بعد التنظيف",
+"Accuracy on 6,000 noisy rows (stress test)":"الدقة على 6,000 سجل مشوّش (اختبار ضغط)","F1 on 6,000 noisy rows":"F1 على 6,000 سجل مشوّش","5-fold CV F1 (clean data)":"F1 بالتحقق المتقاطع (بيانات نظيفة)","Accuracy on the clean validation split":"الدقة على بيانات التحقق النظيفة",
+"The clean hackathon data separates almost perfectly on PM10, so validation scores hit 100%. To see how the model would behave with imperfect sensors we added noise, gaps and errors to 6,000 rows: that is the 87.6% figure.":"بيانات الهاكاثون النظيفة تنفصل بشكل شبه تام عبر PM10، لذلك تصل نتائج التحقق إلى 100%. ولمعرفة أداء النموذج مع حساسات غير دقيقة أضفنا تشويشاً وقيماً مفقودة وأخطاء إلى 6,000 سجل، ومنها جاءت نسبة 87.6%.","Run it yourself →":"جرّبه بنفسك ←","clean training rows":"سجل تدريب بعد التنظيف",
 "Strongest signals":"أقوى المؤشرات","Riskiest governorates":"المحافظات الأكثر عرضة","Test set":"بيانات الاختبار",
 "Try the forecast":"جرّب التنبؤ","See test results":"شاهد نتائج الاختبار",
 "rows scored":"سجل تم التنبؤ به","predicted dust storm":"توقع عاصفة غبار","predicted stable":"توقع جو مستقر","File:":"الملف:",
