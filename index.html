@@ -515,9 +515,6 @@ function countUp(els){els.forEach(el=>{const raw=el.dataset.v,num=parseFloat(raw
     x.fillStyle=`rgba(217,160,120,${p.a})`;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();}
     if(!reduce&&document.getElementById("top").classList.contains("active"))requestAnimationFrame(draw);else setTimeout(()=>requestAnimationFrame(draw),400);}
   size();addEventListener("resize",size);draw();})();
-  d.style.left=d.style.top="0";
-  document.addEventListener("mouseover",e=>r.classList.toggle("big",!!e.target.closest("a,button,select,input,.leaflet-interactive")));
-  document.addEventListener("mouseleave",()=>{d.style.opacity=r.style.opacity=0});document.addEventListener("mouseenter",()=>{d.style.opacity=r.style.opacity=1});})();
 // ripple on press
 document.addEventListener("pointerdown",e=>{const el=e.target.closest("button,.btn-main,.btn-ghost,.page-next a");if(!el||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const r=el.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement("span");sp.className="ripple";
