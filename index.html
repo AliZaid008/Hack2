@@ -74,7 +74,6 @@
   .grid2 .card{height:340px;position:relative}
   .grid2>*,.pred>*{min-width:0}
   body{background:var(--sand);-webkit-font-smoothing:antialiased}
-  body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z-index:0;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .25 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
   header,section,footer,nav{position:relative;z-index:1}
   nav.top{position:sticky;top:0;z-index:1000;background:rgba(236,238,233,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -113,6 +112,39 @@
   .reveal.in{opacity:1;transform:none}
   @media(max-width:800px){.hero-grid,.sec-head,.steps{grid-template-columns:1fr}.hero-side{border-left:0;padding-left:0}nav.top a{display:none}.kpi+.kpi{border-left:0;padding-left:0}.kpis{grid-template-columns:1fr 1fr}.kpi{padding:18px 10px 16px 0}.kpi b{font-size:32px}.tablewrap{overflow-x:auto}}
   @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+  /* ---- tighter, plainer layer ---- */
+  h1,h2,.kpi b,.brand,.step b,.result .pct,.num{font-family:Inter,system-ui,sans-serif}
+  h1{font-size:clamp(34px,4.6vw,54px);font-weight:600;letter-spacing:-.03em;line-height:1.05;margin:10px 0 0}
+  h2{font-size:26px;font-weight:600;letter-spacing:-.02em;margin:0 0 4px}
+  .sub{font-size:15px}
+  header.hero{padding:44px 0 32px}
+  .hero-grid{gap:40px;align-items:start}
+  .hero-side{font-size:14px;padding-top:6px}
+  .kpis{margin-top:32px;border-top:1px solid var(--line)}
+  .kpi{padding:18px 18px 16px 0}.kpi+.kpi{padding-left:18px}
+  .kpi b{font-size:30px;font-weight:600;letter-spacing:-.02em}
+  section{padding:36px 0 44px}
+  .sec-head{display:block;margin-bottom:20px}
+  .num{display:inline-block;border:0;padding:0;font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--dust);margin-bottom:6px}
+  .card{border-radius:12px;padding:20px;box-shadow:none}
+  .grid2{gap:14px}.pred{gap:14px}
+  .grid2 .card{height:300px}
+  .result .pct{font-size:60px;font-weight:600;letter-spacing:-.03em}
+  .step{border-radius:12px;padding:18px}.step b{font-size:17px;font-weight:600}
+  .steps{gap:14px}
+  .band{background:none;border:0}
+  .page-next{margin-top:22px}
+  .page-next a{font-family:Inter,sans-serif;font-size:14px;font-weight:500}
+  .brand{font-size:18px;font-weight:700;letter-spacing:-.02em}
+  nav.top .wrap{height:54px}
+  nav.top a.on{padding-bottom:16px}
+  footer.dark{padding:28px 0;margin-top:20px;font-size:13px}
+  #map{height:460px}
+  .overview-extra{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+  .overview-extra .card h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+  .overview-extra ol{margin:0;padding-left:18px;font-size:14px}.overview-extra li{margin:4px 0}
+  @media(max-width:800px){.overview-extra{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -123,16 +155,21 @@
 <header class="hero wrap page" id="top">
   <div class="tag">Track 1 · Environment &amp; Climate Sustainability</div>
   <div class="hero-grid">
-    <h1>Reading the air<br>before the <em>dust</em> arrives.</h1>
+    <h1>Dust storm prediction<br>for five Iraqi governorates</h1>
     <div class="hero-side">
       <p>A machine learning model that looks at temperature, humidity, wind, pressure, vegetation cover and PM10 across five Iraqi governorates, and says whether a dust storm is forming.</p>
-      <p>Built in 45 minutes for the Data &amp; AI Hackathon, College of AI, University of Baghdad.</p>
+      <p>Team Terra · Data &amp; AI Hackathon, Track 1 · College of AI, University of Baghdad.</p>
     </div>
   </div>
   <div class="kpis" id="kpis"></div>
-  <div style="display:flex;gap:12px;margin-top:36px;flex-wrap:wrap">
-    <a href="#predict" style="background:var(--ink);color:#fff;padding:14px 22px;border-radius:999px;text-decoration:none;font-weight:500">Try the forecast</a>
-    <a href="#tests-sec" style="border:1px solid var(--ink);color:var(--ink);padding:14px 22px;border-radius:999px;text-decoration:none;font-weight:500">See test results</a>
+  <div class="overview-extra">
+    <div class="card"><h4>Strongest signals</h4><ol id="ovFeat"></ol></div>
+    <div class="card"><h4>Riskiest governorates</h4><ol id="ovGov"></ol></div>
+    <div class="card"><h4>Test set</h4><ol id="ovTest" style="list-style:none;padding:0"></ol></div>
+  </div>
+  <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap">
+    <a href="#predict" style="background:var(--ink);color:#fff;padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:500">Try the forecast</a>
+    <a href="#tests-sec" style="border:1px solid var(--ink);color:var(--ink);padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:500">See test results</a>
   </div>
 </header>
 
@@ -328,10 +365,14 @@ fetch("model.json?v=3").then(r=>r.json()).then(m=>{
     <b style="align-self:center">True 1</b><div style="background:#eef0ec">${c[1][0]}</div><div style="background:var(--dust-soft)">${c[1][1]}</div>`;
   try { drawMap(); } catch (e) { document.getElementById("map").textContent = "Map could not load."; }
   const fg=document.getElementById("fg"); m.govs.forEach(g=>fg.add(new Option(g,g)));
+  const nice2=k=>k.replace("_ug_m3","").replace("_kmh","").replace("_Pct","").replace("_Index","").replace("_C","").replace("_hPa","").replace("Gov_","").replace(/_/g," ");
+  document.getElementById("ovFeat").innerHTML=Object.entries(m.importances).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`<li>${nice2(k)} <span style="color:var(--muted)">· ${(v*100).toFixed(0)}%</span></li>`).join("");
+  document.getElementById("ovGov").innerHTML=[...m.eda.by_gov].sort((a,b)=>b.storms-a.storms).slice(0,4).map(g=>`<li>${g.Governorate} <span style="color:var(--muted)">· ${(g.storms*100).toFixed(0)}% storm days</span></li>`).join("");
   const tp=m.test_preds, ns=tp.filter(r=>r[4]==1).length;
   document.getElementById("testkpis").innerHTML=[[tp.length,"test rows scored"],[ns,"predicted dust storm"],[tp.length-ns,"predicted stable"],
     [(tp.filter(r=>r[3]>.9||r[3]<.1).length/tp.length*100).toFixed(0)+"%","high-confidence (above 90% either way)"]]
     .map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+  document.getElementById("ovTest").innerHTML=`<li><b>${tp.length}</b> rows scored</li><li><b style="color:var(--dust)">${ns}</b> predicted dust storm</li><li><b style="color:var(--leaf)">${tp.length-ns}</b> predicted stable</li><li>File: <code>submission_track1.csv</code></li>`;
   ["q","fg","fp"].forEach(id=>document.getElementById(id).oninput=drawTests); drawTests();
 
   const out = st.outliers_set_to_nan, miss = st.missing_before;
@@ -393,7 +434,7 @@ function show(){
   pages.forEach(p=>p.classList.toggle("active",p.id===target));
   links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+target));
   document.querySelectorAll(".reveal").forEach(e=>e.classList.add("in"));
-  scrollTo(0,0);
+  scrollTo(0,0); requestAnimationFrame(()=>scrollTo(0,0)); setTimeout(()=>scrollTo(0,0),30);
   if(window._map) setTimeout(()=>{_map.invalidateSize();_map.fitBounds(Object.values(COORDS),{padding:[70,70]});},60);
 }
 addEventListener("hashchange",show); show();
