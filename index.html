@@ -66,6 +66,11 @@
   @media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}.grid2,.pred{grid-template-columns:1fr}}
 
   /* ---- premium layer ---- */
+  .page{display:none}.page.active{display:block;animation:fade .45s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .page-next{display:flex;justify-content:flex-end;margin-top:40px}
+  .page-next a{font-family:Fraunces,serif;font-size:20px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--dust);padding-bottom:4px}
+  nav.top a.on{color:var(--ink);border-bottom:2px solid var(--dust);padding-bottom:19px}
   .grid2 .card{height:340px;position:relative}
   .grid2>*,.pred>*{min-width:0}
   body{background:var(--sand);-webkit-font-smoothing:antialiased}
@@ -113,9 +118,9 @@
 <body>
 <nav class="top"><div class="wrap">
   <div class="brand"><i></i>Canopy</div>
-  <div><a href="#predict">Predict</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#tests-sec">Test results</a><a href="#method">Method</a></div>
+  <div><a href="#top">Overview</a><a href="#predict">Predict</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#tests-sec">Test results</a><a href="#method">Method</a></div>
 </div></nav>
-<header class="hero wrap" id="top">
+<header class="hero wrap page" id="top">
   <div class="tag">Track 1 · Environment &amp; Climate Sustainability</div>
   <div class="hero-grid">
     <h1>Reading the air<br>before the <em>dust</em> arrives.</h1>
@@ -125,9 +130,13 @@
     </div>
   </div>
   <div class="kpis" id="kpis"></div>
+  <div style="display:flex;gap:12px;margin-top:36px;flex-wrap:wrap">
+    <a href="#predict" style="background:var(--ink);color:#fff;padding:14px 22px;border-radius:999px;text-decoration:none;font-weight:500">Try the forecast</a>
+    <a href="#tests-sec" style="border:1px solid var(--ink);color:var(--ink);padding:14px 22px;border-radius:999px;text-decoration:none;font-weight:500">See test results</a>
+  </div>
 </header>
 
-<section class="wrap" id="predict"><span id="try"></span>
+<section class="wrap" id="predict" data-page><span id="try"></span>
 <div class="sec-head reveal"><div class="num">01</div><div><h2>Try the forecast</h2><p class="sub">Move the readings or pick a scenario. The Random Forest runs in your browser, no server involved.</p></div></div>
   <div class="pred reveal">
     <div class="card">
@@ -151,12 +160,12 @@
   </div>
 </section>
 
-<section class="band" id="map-sec"><div class="wrap">
+<section class="band" id="map-sec" data-page><div class="wrap">
 <div class="sec-head reveal"><div class="num">02</div><div><h2>Where the dust hits hardest</h2><p class="sub">Circle size and colour follow the share of storm days in the training data. Click a governorate for details.</p></div></div>
   <div class="card reveal"><div id="map"></div></div>
 </div></section>
 
-<section class="wrap" id="data">
+<section class="wrap" id="data" data-page>
 <div class="sec-head reveal"><div class="num">03</div><div><h2>What the data says</h2><p class="sub">Five hundred clean records, eight views. Low vegetation, strong wind and high PM10 go hand in hand with storm days.</p></div></div>
   <div class="grid2 reveal">
     <div class="card"><canvas id="cGov" height="230"></canvas></div>
@@ -170,14 +179,14 @@
   </div>
 </section>
 
-<section class="wrap" id="models-sec">
+<section class="wrap" id="models-sec" data-page>
 <div class="sec-head reveal"><div class="num">04</div><div><h2>Four models, one choice</h2><p class="sub">80/20 stratified validation split plus 5-fold cross-validated F1. Preprocessing is fitted inside each fold, so nothing leaks.</p></div></div>
   <div class="card"><table id="models"></table>
     <div class="note">Confusion matrix of the selected model on the validation split (100 rows):</div>
     <div class="cm" id="cm"></div></div>
 </section>
 
-<section class="band" id="tests-sec"><div class="wrap">
+<section class="band" id="tests-sec" data-page><div class="wrap">
 <div class="sec-head reveal"><div class="num">05</div><div><h2>Test results</h2><p class="sub">The 100 rows of <code>iraq_dust_test.csv</code>, exactly as written to <code>submission_track1.csv</code>.</p></div></div>
   <div class="card">
     <div class="kpis" id="testkpis" style="margin:0 0 24px"></div>
@@ -193,7 +202,7 @@
 
 
 
-<section class="wrap" id="method">
+<section class="wrap" id="method" data-page>
 <div class="sec-head reveal"><div class="num">06</div><div><h2>Method</h2><p class="sub">From messy CSV to a working forecast in four steps.</p></div></div>
   <div class="steps reveal">
     <div class="step"><span>STEP 1</span><b>Clean</b><p>Unify 24 governorate spellings, drop duplicates, turn impossible readings into missing values.</p></div>
@@ -265,9 +274,10 @@ function update(){
 
 const COORDS = {Anbar:[33.4,42.0],Baghdad:[33.31,44.36],Basra:[30.51,47.78],"Dhi Qar":[31.05,46.26],Nineveh:[36.34,43.13]};
 function drawMap(){
-  const map = L.map("map",{scrollWheelZoom:false}).setView([33.2,44],6);
+  const map = L.map("map",{scrollWheelZoom:false}).setView([33.2,44],6); window._map=map;
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     {attribution:"&copy; OpenStreetMap contributors",maxZoom:10}).addTo(map);
+  map.fitBounds(Object.values(COORDS),{padding:[70,70]});
   M.eda.by_gov.forEach(g=>{
     const r=g.storms, col = r>.7?"#8f3f1f":r>.5?DUST:r>.3?"#c98d6a":LEAF;
     L.circleMarker(COORDS[g.Governorate],{radius:12+r*28,color:col,fillColor:col,fillOpacity:.45,weight:2})
@@ -373,7 +383,20 @@ fetch("model.json?v=3").then(r=>r.json()).then(m=>{
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.12});
 document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
 const links=[...document.querySelectorAll("nav.top a")];
-addEventListener("scroll",()=>{let cur="";links.forEach(a=>{const t=document.querySelector(a.getAttribute("href"));if(t&&t.getBoundingClientRect().top<120)cur=a;});links.forEach(a=>a.classList.toggle("on",a===cur));},{passive:true});
+const pages=[...document.querySelectorAll("header.page,[data-page]")];
+pages.forEach(p=>p.classList.add("page"));
+pages.forEach((p,i)=>{ if(i<pages.length-1){ const nx=pages[i+1], label=links.find(a=>a.getAttribute("href")==="#"+nx.id).textContent;
+  const d=document.createElement("div"); d.className="wrap page-next"; d.innerHTML=`<a href="#${nx.id}">Next: ${label} →</a>`;
+  (p.querySelector(":scope > .wrap")||p).appendChild(d);} });
+function show(){
+  const id=(location.hash||"#top").slice(1); const target=document.getElementById(id)?.classList.contains("page")?id:"top";
+  pages.forEach(p=>p.classList.toggle("active",p.id===target));
+  links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+target));
+  document.querySelectorAll(".reveal").forEach(e=>e.classList.add("in"));
+  scrollTo(0,0);
+  if(window._map) setTimeout(()=>{_map.invalidateSize();_map.fitBounds(Object.values(COORDS),{padding:[70,70]});},60);
+}
+addEventListener("hashchange",show); show();
 </script>
 </body>
 </html>
