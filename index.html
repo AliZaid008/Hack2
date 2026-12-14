@@ -110,7 +110,7 @@
   footer.dark .brand{color:#fbf8f2}
   .reveal{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s ease}
   .reveal.in{opacity:1;transform:none}
-  @media(max-width:800px){.hero-grid,.sec-head,.steps{grid-template-columns:1fr}.hero-side{border-left:0;padding-left:0}nav.top a{display:none}.kpi+.kpi{border-left:0;padding-left:0}.kpis{grid-template-columns:1fr 1fr}.kpi{padding:18px 10px 16px 0}.kpi b{font-size:32px}.tablewrap{overflow-x:auto}}
+  @media(max-width:800px){.hero-grid,.sec-head,.steps{grid-template-columns:1fr}.hero-side{border-left:0;padding-left:0}nav.top .wrap{height:auto;flex-direction:column;align-items:stretch;padding-top:10px}nav.top .wrap>div:last-child{display:flex;overflow-x:auto;scrollbar-width:none;gap:18px;padding:10px 0 0;-webkit-overflow-scrolling:touch}nav.top .wrap>div:last-child::-webkit-scrollbar{display:none}nav.top a{margin-left:0;white-space:nowrap;padding-bottom:10px!important}nav.top a.on{padding-bottom:8px!important}.kpi+.kpi{border-left:0;padding-left:0}.kpis{grid-template-columns:1fr 1fr}.kpi{padding:18px 10px 16px 0}.kpi b{font-size:32px}.tablewrap{overflow-x:auto}}
   @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
 
   /* ---- tighter, plainer layer ---- */
@@ -147,7 +147,7 @@
   @media(max-width:800px){.overview-extra{grid-template-columns:1fr}}
 
   /* ---- cinematic overview ---- */
-  #top{position:relative;padding:48px 0 36px;isolation:isolate}
+  #top{position:relative;padding:48px 24px 36px;isolation:isolate}
   #dust{position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none}
   #top .hero-grid{grid-template-columns:1.8fr 1fr}
   #top .overview-extra .card:hover{transform:translateY(-3px);border-color:var(--dust)}
@@ -193,7 +193,21 @@
   .card.pulse{animation:pulse .45s ease}
   @keyframes pulse{0%{transform:scale(1)}40%{transform:scale(.985)}100%{transform:scale(1)}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero-line span{transform:none}}
-</style>
+
+  @media(max-width:800px){
+    nav.top .wrap{height:auto!important;flex-direction:column;align-items:stretch;padding-top:10px}
+    nav.top .wrap>div:last-child{display:flex;overflow-x:auto;scrollbar-width:none;gap:18px;padding:8px 0 0}
+    nav.top .wrap>div:last-child::-webkit-scrollbar{display:none}
+    nav.top a{display:inline-block!important;margin-left:0;white-space:nowrap;padding-bottom:10px!important}
+    #top .hero-grid{grid-template-columns:1fr;gap:16px}
+    #top{padding:28px 20px 28px}
+    .hero-side{border-left:0;padding-left:0}
+    .filters input,.filters select{flex:1 1 140px}
+    #tests th:nth-child(2),#tests td:nth-child(2){display:none}
+    .grid2 .card{height:280px}
+    #map{height:360px}
+    .cm{max-width:none}
+  }</style>
 </head>
 <body>
 <nav class="top"><div class="wrap">
