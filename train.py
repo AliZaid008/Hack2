@@ -95,7 +95,7 @@ prep = ColumnTransformer([
 models = {
     "Logistic Regression": LogisticRegression(max_iter=2000),
     "KNN": KNeighborsClassifier(n_neighbors=7),
-    "Random Forest": RandomForestClassifier(n_estimators=300, max_depth=8,
+    "Random Forest": RandomForestClassifier(n_estimators=400, max_depth=8,
                                             random_state=SEED),
     "XGBoost": XGBClassifier(n_estimators=300, max_depth=4, learning_rate=0.05,
                              subsample=0.9, colsample_bytree=0.9,

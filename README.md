@@ -12,10 +12,10 @@ We predict whether a dust storm is happening (`Dust_Storm`: 0 = stable, 1 = stor
 |---|---|---|---|
 | Logistic Regression | 100% | 1.000 | 0.987 |
 | KNN (k=7) | 97.0% | 0.976 | 0.977 |
-| **Random Forest (selected)** | **100%** | **1.000** | **0.989** |
+| **Random Forest, 400 trees (selected)** | **100%** | **1.000** | **0.991** |
 | XGBoost | 100% | 1.000 | 0.989 |
 
-Validation is an 80/20 stratified split, plus 5-fold cross-validation on all clean rows. Random Forest and XGBoost tie on CV F1; we kept the Random Forest because it is simpler and it is the model that runs in the browser demo. PM10 is by far the strongest signal (≈60% of feature importance), followed by wind speed and humidity.
+Validation is an 80/20 stratified split, plus 5-fold cross-validation on all clean rows. The Random Forest (400 trees, max depth 8) has the best CV F1 and is also the model that runs in the browser demo, where you can watch all 400 trees vote and follow any single tree's questions. PM10 is by far the strongest signal (≈60% of feature importance), followed by wind speed and humidity.
 
 ## Files
 

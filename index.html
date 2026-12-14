@@ -186,6 +186,26 @@
   [dir=rtl] .why .wrow{direction:rtl}
   [dir=rtl] .wtrack{direction:ltr}
   [dir=rtl] #map{direction:ltr}
+  .forest-card{margin-top:14px}
+  .forest-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap}
+  .forest-head h4{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+  .forest-head .note{max-width:560px;font-size:14px}
+  .forest-count{display:flex;gap:22px;font-size:14px;color:var(--muted)}
+  .forest-count b{font-size:26px;font-weight:600;color:var(--dust);margin-right:6px}
+  .forest-count span+span b{color:var(--leaf)}
+  .fbar{height:6px;background:var(--leaf);border-radius:99px;overflow:hidden;margin:16px 0 14px}
+  .fbar i{display:block;height:100%;background:var(--dust);transition:width .6s ease}
+  #forest{display:grid;grid-template-columns:repeat(40,1fr);gap:3px}
+  #forest i{aspect-ratio:1;border-radius:2px;background:var(--line);transition:background .35s ease,opacity .35s ease,transform .2s}
+  #forest i.s{background:var(--dust)}#forest i.c{background:var(--leaf)}
+  #forest i{cursor:pointer}#forest i.sel{outline:2px solid var(--ink);outline-offset:1px;opacity:1!important}
+  #treePath{margin-top:14px;font-size:14px;line-height:2.1;padding:12px 14px;border-radius:10px;background:var(--sand)}
+  #treePath .stp{display:inline-block;padding:0 10px;border-radius:6px;background:var(--paper);border:1px solid var(--line);line-height:26px;animation:cardin .35s ease both}
+  #treePath .arr{margin:0 6px;color:var(--muted)}
+  #treePath .vs{background:var(--dust);color:#fff;border-color:var(--dust)}#treePath .vc{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+  [dir=rtl] #treePath{direction:ltr;text-align:left}
+  #forest i:hover{transform:scale(1.8);opacity:1!important;position:relative;z-index:2}
+  @media(max-width:800px){#forest{grid-template-columns:repeat(20,1fr)}}
   /* hover + press feedback */
   a,button,select,.presets button,.card,.step{-webkit-tap-highlight-color:transparent}
   button,.btn-main,.btn-ghost,.presets button,.page-next a{position:relative;overflow:hidden;transition:transform .18s ease,background .2s,border-color .2s,color .2s}
@@ -287,6 +307,17 @@
       <div class="note">Bars compare the model's confidence with each reading as entered versus a typical (median) value. Rust pushes toward a storm, teal toward calm.</div></div>
     </div>
   </div>
+  <div class="card reveal forest-card">
+    <div class="forest-head">
+      <div><h4>How the decision is made</h4>
+        <p class="note" style="margin:4px 0 0">The forest has 400 decision trees. Each one looks at the readings and casts its own vote. The final answer is the average of all 400 votes.</p></div>
+      <div class="forest-count"><span><b id="fYes">0</b> trees vote storm</span><span><b id="fNo">0</b> trees vote stable</span></div>
+    </div>
+    <div class="fbar"><i id="fBar"></i></div>
+    <div id="forest"></div>
+    <div class="note">Each square is one tree. Darker means that tree is more certain. Click a square to follow that tree's questions.</div>
+    <div id="treePath"></div>
+  </div>
 </section>
 
 <section class="band" id="map-sec" data-page><div class="wrap">
@@ -358,12 +389,13 @@ const DUST="#b4562f", LEAF="#2f6f73";
 function predict(vals, gov){
   const x = M.num_features.map((k,i)=>((isNaN(vals[k])?M.medians[i]:vals[k]) - M.mean[i]) / M.scale[i]);
   M.govs.forEach(g=>x.push(g===gov?1:0));
-  let s=0;
+  let s=0; const votes=[];
   for(const t of M.trees){
     let n=0;
     while(t.l[n]!==-1) n = x[t.f[n]] <= t.t[n] ? t.l[n] : t.r[n];
-    s += t.v[n];
+    s += t.v[n]; votes.push(t.v[n]);
   }
+  predict.votes = votes; predict.x = x;
   return s / M.trees.length;
 }
 
@@ -372,6 +404,7 @@ function update(){
   FIELDS.forEach(f=>{const v=+document.getElementById(f.k).value; vals[f.k]=v;
     document.getElementById(f.k+"_o").textContent = f.k==="Month" ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][v-1] : v;});
   const p = predict(vals, document.getElementById("gov").value);
+  drawForest(predict.votes); window._lastX = predict.x; showPath(window._tree||0);
   document.getElementById("pct").textContent = Math.round(p*100)+"%";
   document.getElementById("bar").style.width = (p*100)+"%";
   const card = document.getElementById("resultCard");
@@ -389,6 +422,28 @@ function update(){
     return `<div class="wrow"><span>${n.replace(/ \(.*\)/,"")}</span><div class="wtrack"><i style="${up?'left:50%':'right:50%'};width:${w}%;background:${up?DUST:LEAF}"></i></div><b style="text-align:right;color:${up?DUST:LEAF}">${up?"+":"−"}${(Math.abs(d)*100).toFixed(1)}%</b></div>`;}).join("");
 }
 
+function drawForest(v){
+  const g=document.getElementById("forest"); if(!g) return;
+  if(g.children.length!==v.length){ g.innerHTML=v.map((_,i)=>`<i style="transition-delay:${(i%40+Math.floor(i/40))*14}ms"></i>`).join("");
+    g.onclick=e=>{const i=[...g.children].indexOf(e.target); if(i>=0) showPath(i);}; }
+  let yes=0; v.forEach((q,i)=>{ const c=g.children[i]; const storm=q>=.5; if(storm) yes++;
+    c.className = storm?"s":"c"; c.style.opacity = (0.35+Math.abs(q-.5)*1.3).toFixed(2); c.title=`Tree ${i+1}: ${(q*100).toFixed(0)}% storm`; });
+  document.getElementById("fYes").textContent=yes; document.getElementById("fNo").textContent=v.length-yes;
+  document.getElementById("fBar").style.width=(yes/v.length*100)+"%";
+}
+function showPath(ti){
+  const el=document.getElementById("treePath"); if(!el||!window._lastX) return; window._tree=ti;
+  const t=M.trees[ti], x=_lastX, names=["Temperature","Humidity","Wind speed","Pressure","NDVI","PM10","Month"], units=["°C","%","km/h","hPa","","µg/m³",""];
+  let n=0, steps=[];
+  while(t.l[n]!==-1){ const f=t.f[n], left=x[f]<=t.t[n];
+    let txt; if(f<M.mean.length){ const thr=t.t[n]*M.scale[f]+M.mean[f]; txt=`${names[f]} ${left?"≤":">"} ${thr.toFixed(f===4?2:0)} ${units[f]}`; }
+    else { const g=M.govs[f-M.mean.length]; txt= left?`not ${g}`:`${g}`; }
+    steps.push(txt); n=left?t.l[n]:t.r[n]; }
+  const q=t.v[n], storm=q>=.5;
+  el.innerHTML=`<b>Tree ${ti+1}</b> follows: `+steps.map(s=>`<span class="stp">${s}</span>`).join('<span class="arr">→</span>')+
+    `<span class="arr">→</span><span class="stp ${storm?"vs":"vc"}">${storm?"storm":"stable"} (${(q*100).toFixed(0)}%)</span>`;
+  [...document.querySelectorAll("#forest i")].forEach((c,i)=>c.classList.toggle("sel",i===ti));
+}
 const COORDS = {Anbar:[33.4,42.0],Baghdad:[33.31,44.36],Basra:[30.51,47.78],"Dhi Qar":[31.05,46.26],Nineveh:[36.34,43.13]};
 function drawMap(){
   const map = L.map("map",{scrollWheelZoom:false}).setView([33.2,44],6); window._map=map;
@@ -416,7 +471,7 @@ function applyPreset(p){
   FIELDS.forEach(f=>document.getElementById(f.k).value=P[f.k]); update();
 }
 
-fetch("model.json?v=3").then(r=>r.json()).then(m=>{
+fetch("model.json?v=4").then(r=>r.json()).then(m=>{
   M=m;
   const best = m.results.find(r=>r.model===m.best);
   const st = m.stats;
@@ -573,7 +628,10 @@ const AR = {
 "Median imputation, StandardScaler, one-hot governorate, month from date. All inside the pipeline.":"تعويض المفقود بالوسيط، StandardScaler، ترميز One-Hot للمحافظة، واستخراج الشهر من التاريخ. كلها داخل الـPipeline.",
 "Logistic Regression, KNN, Random Forest and XGBoost, scored on F1 and accuracy.":"Logistic Regression وKNN وRandom Forest وXGBoost، مقيّمة بـF1 والدقة.",
 "Refit the best model on all data and score the 100 test rows.":"إعادة تدريب أفضل نموذج على كل البيانات والتنبؤ بسجلات الاختبار المئة.",
-"Cleaning log":"سجل التنظيف","Anbar":"الأنبار","Baghdad":"بغداد","Basra":"البصرة","Dhi Qar":"ذي قار","Nineveh":"نينوى",
+"Cleaning log":"سجل التنظيف","How the decision is made":"كيف يُتخذ القرار",
+"The forest has 400 decision trees. Each one looks at the readings and casts its own vote. The final answer is the average of all 400 votes.":"يتكون النموذج من 400 شجرة قرار. كل شجرة تقرأ القيم وتعطي صوتها، والنتيجة النهائية هي متوسط أصوات الأشجار الـ400.",
+"trees vote storm":"شجرة تصوّت للعاصفة","trees vote stable":"شجرة تصوّت للاستقرار",
+"Each square is one tree. Darker means that tree is more certain. Click a square to follow that tree's questions.":"كل مربع يمثل شجرة واحدة، واللون الأغمق يعني ثقة أعلى. اضغط على أي مربع لتتبع أسئلة تلك الشجرة.","Anbar":"الأنبار","Baghdad":"بغداد","Basra":"البصرة","Dhi Qar":"ذي قار","Nineveh":"نينوى",
 "Storm rate by governorate (%)":"نسبة أيام العواصف حسب المحافظة (%)","What the forest relies on (feature importance)":"أهمية الميزات في النموذج",
 "Less vegetation, more dust":"غطاء نباتي أقل، غبار أكثر","Storm rate by month (%)":"نسبة العواصف حسب الشهر (%)",
 "PM10 distribution: the clearest split (µg/m³)":"توزيع PM10: الفاصل الأوضح","Storm day vs stable day (median, stable = 100)":"يوم العاصفة مقابل اليوم المستقر (الوسيط، المستقر = 100)",
