@@ -147,23 +147,12 @@
   @media(max-width:800px){.overview-extra{grid-template-columns:1fr}}
 
   /* ---- cinematic overview ---- */
-  #top{position:relative;color:#e8ecef;background:#16202b;box-shadow:0 0 0 100vmax #16202b;clip-path:inset(0 -100vmax);padding:72px 0 56px;isolation:isolate}
+  #top{position:relative;padding:48px 0 36px;isolation:isolate}
   #dust{position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none}
-  #top:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;
-    background:radial-gradient(60% 70% at 78% 30%,rgba(180,86,47,.28),transparent 70%),radial-gradient(50% 60% at 10% 90%,rgba(47,111,115,.25),transparent 70%)}
-  #top .tag{color:#d98a64}
-  #top h1{color:#fff;font-size:clamp(38px,4.4vw,62px)}
   #top .hero-grid{grid-template-columns:1.8fr 1fr}
-  #top .hero-side{color:#a9b4be;border-color:rgba(255,255,255,.14)}
-  #top .kpis{border-color:rgba(255,255,255,.16)}
-  #top .kpi+.kpi{border-color:rgba(255,255,255,.12)}
-  #top .kpi b{color:#fff}#top .kpi span{color:#a9b4be}
-  #top .overview-extra .card{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);color:#e8ecef;backdrop-filter:blur(6px);transition:transform .35s ease,border-color .35s ease}
-  #top .overview-extra .card:hover{transform:translateY(-3px);border-color:rgba(217,138,100,.5)}
-  #top .overview-extra h4,#top .overview-extra span{color:#93a0ab!important}
-  #top .btn-main{background:#fff;color:#16202b!important;transition:transform .25s}#top .btn-main:hover,#top .btn-ghost:hover{transform:translateY(-2px)}#top .btn-ghost{transition:transform .25s}
-  #top .btn-ghost{border-color:rgba(255,255,255,.4)!important;color:#fff!important}
-  #top .page-next a{color:#fff}
+  #top .overview-extra .card:hover{transform:translateY(-3px);border-color:var(--dust)}
+  #top .btn-main{background:var(--ink);color:#fff!important;transition:transform .25s}
+  #top .btn-main:hover,#top .btn-ghost:hover{transform:translateY(-2px)}#top .btn-ghost{transition:transform .25s}
   .hero-line{display:block;overflow:hidden}
   .hero-line span{display:inline-block;transform:translateY(105%);animation:rise 1s cubic-bezier(.2,.7,.1,1) forwards}
   .hero-line:nth-child(2) span{animation-delay:.12s}
@@ -512,7 +501,7 @@ function countUp(els){els.forEach(el=>{const raw=el.dataset.v,num=parseFloat(raw
   function size(){const r=c.getBoundingClientRect();W=c.width=r.width*devicePixelRatio;H=c.height=r.height*devicePixelRatio;
     P=Array.from({length:Math.round(r.width/9)},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.6+.4)*devicePixelRatio,v:(Math.random()*.35+.08)*devicePixelRatio,a:Math.random()*.45+.12,w:Math.random()*Math.PI*2}));}
   function draw(){x.clearRect(0,0,W,H);for(const p of P){p.x+=p.v;p.w+=.01;p.y+=Math.sin(p.w)*.25;if(p.x>W+5){p.x=-5;p.y=Math.random()*H;}
-    x.fillStyle=`rgba(217,160,120,${p.a})`;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();}
+    x.fillStyle=`rgba(180,86,47,${p.a*.55})`;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();}
     if(!reduce&&document.getElementById("top").classList.contains("active"))requestAnimationFrame(draw);else setTimeout(()=>requestAnimationFrame(draw),400);}
   size();addEventListener("resize",size);draw();})();
 // ripple on press
