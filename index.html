@@ -6,9 +6,9 @@
 <title>Canopy — Dust Storm Prediction in Iraq</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="vendor/chart.umd.js?v=3"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script src="vendor/leaflet/leaflet.js"></script>
 <style>
   :root{--sand:#eceee9;--paper:#f8f9f6;--ink:#1c2733;--muted:#66707a;--line:#d8ddd8;
         --dust:#b4562f;--dust-soft:#f2ddd2;--leaf:#2f6f73;--leaf-soft:#d6e6e5;}
@@ -113,7 +113,7 @@
 <body>
 <nav class="top"><div class="wrap">
   <div class="brand"><i></i>Canopy</div>
-  <div><a href="#predict">Predict</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#tests-sec">Submission</a><a href="#method">Method</a></div>
+  <div><a href="#predict">Predict</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#tests-sec">Test results</a><a href="#method">Method</a></div>
 </div></nav>
 <header class="hero wrap" id="top">
   <div class="tag">Track 1 · Environment &amp; Climate Sustainability</div>
@@ -178,8 +178,9 @@
 </section>
 
 <section class="band" id="tests-sec"><div class="wrap">
-<div class="sec-head reveal"><div class="num">05</div><div><h2>The submission</h2><p class="sub">The 100 rows of <code>iraq_dust_test.csv</code>, exactly as written to <code>submission_track1.csv</code>.</p></div></div>
+<div class="sec-head reveal"><div class="num">05</div><div><h2>Test results</h2><p class="sub">The 100 rows of <code>iraq_dust_test.csv</code>, exactly as written to <code>submission_track1.csv</code>.</p></div></div>
   <div class="card">
+    <div class="kpis" id="testkpis" style="margin:0 0 24px"></div>
     <div class="filters">
       <input id="q" placeholder="Search Record_ID">
       <select id="fg"><option value="">All governorates</option></select>
@@ -225,9 +226,7 @@ const PRESETS = {
   windy:{gov:"Basra",Temperature_C:41,Humidity_Pct:28,Wind_Speed_kmh:38,Pressure_hPa:1003,NDVI_Index:.18,PM10_ug_m3:520,Month:6},
 };
 let M;
-Chart.defaults.font.family = "Inter, sans-serif";
-Chart.defaults.maintainAspectRatio = false;
-Chart.defaults.color = "#7a7166";
+if (window.Chart) { Chart.defaults.font.family = "Inter, sans-serif"; Chart.defaults.maintainAspectRatio = false; Chart.defaults.color = "#66707a"; }
 const DUST="#b4562f", LEAF="#2f6f73";
 
 function predict(vals, gov){
@@ -290,7 +289,7 @@ function applyPreset(p){
   FIELDS.forEach(f=>document.getElementById(f.k).value=P[f.k]); update();
 }
 
-fetch("model.json").then(r=>r.json()).then(m=>{
+fetch("model.json?v=3").then(r=>r.json()).then(m=>{
   M=m;
   const best = m.results.find(r=>r.model===m.best);
   const st = m.stats;
@@ -317,8 +316,12 @@ fetch("model.json").then(r=>r.json()).then(m=>{
   document.getElementById("cm").innerHTML = `<span></span><b>Pred 0</b><b>Pred 1</b>
     <b style="align-self:center">True 0</b><div style="background:var(--leaf-soft)">${c[0][0]}</div><div style="background:#eef0ec">${c[0][1]}</div>
     <b style="align-self:center">True 1</b><div style="background:#eef0ec">${c[1][0]}</div><div style="background:var(--dust-soft)">${c[1][1]}</div>`;
-  drawMap();
+  try { drawMap(); } catch (e) { document.getElementById("map").textContent = "Map could not load."; }
   const fg=document.getElementById("fg"); m.govs.forEach(g=>fg.add(new Option(g,g)));
+  const tp=m.test_preds, ns=tp.filter(r=>r[4]==1).length;
+  document.getElementById("testkpis").innerHTML=[[tp.length,"test rows scored"],[ns,"predicted dust storm"],[tp.length-ns,"predicted stable"],
+    [(tp.filter(r=>r[3]>.9||r[3]<.1).length/tp.length*100).toFixed(0)+"%","high-confidence (above 90% either way)"]]
+    .map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
   ["q","fg","fp"].forEach(id=>document.getElementById(id).oninput=drawTests); drawTests();
 
   const out = st.outliers_set_to_nan, miss = st.missing_before;
