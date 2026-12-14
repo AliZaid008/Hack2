@@ -1,5 +1,5 @@
 """
-Canopy - Iraq dust storm prediction (Track 1)
+Terra - Iraq dust storm prediction (Track 1)
 Cleans the data, compares several classifiers, writes submission_track1.csv
 and exports the chosen model to web/model.json for the interactive page.
 """

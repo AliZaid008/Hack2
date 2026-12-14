@@ -1,4 +1,4 @@
-# Canopy — Dust Storm Prediction in Iraq
+# Terra — Dust Storm Prediction in Iraq
 
 **Live demo:** https://alizaid008.github.io/Hack2/
 
@@ -48,4 +48,4 @@ This writes `submission_track1.csv` and `model.json`.
 
 ## Team
 
-Team Canopy
+Team Terra
