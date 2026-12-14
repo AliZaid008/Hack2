@@ -206,6 +206,15 @@
   [dir=rtl] #treePath{direction:ltr;text-align:left}
   #forest i:hover{transform:scale(1.8);opacity:1!important;position:relative;z-index:2}
   @media(max-width:800px){#forest{grid-template-columns:repeat(20,1fr)}}
+  .up-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:170px;border:1.5px dashed var(--line);border-radius:12px;cursor:pointer;transition:border-color .2s,background .2s}
+  .drop:hover,.drop.over{border-color:var(--leaf);background:var(--leaf-soft)}
+  .drop span{color:var(--muted);font-size:14px}
+  .btn-dark{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:12px 18px;font:inherit;font-weight:500;cursor:pointer}
+  .up-side .note{margin-top:10px}
+  #upOut .kpis{margin-top:22px}
+  .up-prev{max-height:300px;overflow:auto;margin-top:14px}
+  @media(max-width:800px){.up-row{grid-template-columns:1fr}}
   /* hover + press feedback */
   a,button,select,.presets button,.card,.step{-webkit-tap-highlight-color:transparent}
   button,.btn-main,.btn-ghost,.presets button,.page-next a{position:relative;overflow:hidden;transition:transform .18s ease,background .2s,border-color .2s,color .2s}
@@ -247,7 +256,7 @@
 <body>
 <nav class="top"><div class="wrap">
   <div class="brand"><i></i>Terra</div>
-  <div><a href="#top">Overview</a><a href="#tests-sec">Test results</a><a href="#predict">Predict</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#method">Method</a><button id="langBtn" class="lang">العربية</button></div>
+  <div><a href="#top">Overview</a><a href="#tests-sec">Test results</a><a href="#predict">Predict</a><a href="#upload">Upload</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#method">Method</a><button id="langBtn" class="lang">العربية</button></div>
 </div></nav>
 <header class="hero wrap page" id="top">
   <canvas id="dust"></canvas>
@@ -320,13 +329,28 @@
   </div>
 </section>
 
+<section class="wrap" id="upload" data-page>
+<div class="sec-head reveal"><div class="num">03</div><div><h2>Upload your own data</h2><p class="sub">Drop a CSV with the same columns as the hackathon files. It is cleaned the same way as the training data, scored in your browser, and if it has a Dust_Storm column you get accuracy and F1.</p></div></div>
+  <div class="card reveal">
+    <div class="up-row">
+      <label class="drop" id="drop"><input type="file" id="file" accept=".csv" hidden><b>Choose a CSV file</b><span>or drag it here</span></label>
+      <div class="up-side">
+        <button class="btn-dark" id="useStress">Run the 6,000-row stress test</button>
+        <p class="note">The stress test is synthetic: real training rows with sensor noise added (PM10 ±180, wind ±7 km/h, humidity ±6 %…), 3 % missing values, impossible readings and mixed spellings. It shows how the model copes with noisy sensors; it is not new real-world data.</p>
+        <a class="note" href="stress_test_6000.csv" download>Download stress_test_6000.csv</a>
+      </div>
+    </div>
+    <div id="upOut"></div>
+  </div>
+</section>
+
 <section class="band" id="map-sec" data-page><div class="wrap">
-<div class="sec-head reveal"><div class="num">03</div><div><h2>Where the dust hits hardest</h2><p class="sub">Circle size and colour follow the share of storm days in the training data. Click a governorate for details.</p></div></div>
+<div class="sec-head reveal"><div class="num">04</div><div><h2>Where the dust hits hardest</h2><p class="sub">Circle size and colour follow the share of storm days in the training data. Click a governorate for details.</p></div></div>
   <div class="card reveal"><div id="map"></div></div>
 </div></section>
 
 <section class="wrap" id="data" data-page>
-<div class="sec-head reveal"><div class="num">04</div><div><h2>What the data says</h2><p class="sub">Five hundred clean records, eight views. Low vegetation, strong wind and high PM10 go hand in hand with storm days.</p></div></div>
+<div class="sec-head reveal"><div class="num">05</div><div><h2>What the data says</h2><p class="sub">Five hundred clean records, eight views. Low vegetation, strong wind and high PM10 go hand in hand with storm days.</p></div></div>
   <div class="grid2 reveal">
     <div class="card"><canvas id="cGov" height="230"></canvas></div>
     <div class="card"><canvas id="cImp" height="230"></canvas></div>
@@ -340,7 +364,7 @@
 </section>
 
 <section class="wrap" id="models-sec" data-page>
-<div class="sec-head reveal"><div class="num">05</div><div><h2>Four models, one choice</h2><p class="sub">80/20 stratified validation split plus 5-fold cross-validated F1. Preprocessing is fitted inside each fold, so nothing leaks.</p></div></div>
+<div class="sec-head reveal"><div class="num">06</div><div><h2>Four models, one choice</h2><p class="sub">80/20 stratified validation split plus 5-fold cross-validated F1. Preprocessing is fitted inside each fold, so nothing leaks.</p></div></div>
   <div class="card"><table id="models"></table>
     <div class="note">Confusion matrix of the selected model on the validation split (100 rows):</div>
     <div class="cm" id="cm"></div></div>
@@ -351,7 +375,7 @@
 
 
 <section class="wrap" id="method" data-page>
-<div class="sec-head reveal"><div class="num">06</div><div><h2>Method</h2><p class="sub">From messy CSV to a working forecast in four steps.</p></div></div>
+<div class="sec-head reveal"><div class="num">07</div><div><h2>Method</h2><p class="sub">From messy CSV to a working forecast in four steps.</p></div></div>
   <div class="steps reveal">
     <div class="step"><span>STEP 1</span><b>Clean</b><p>Unify 24 governorate spellings, drop duplicates, turn impossible readings into missing values.</p></div>
     <div class="step"><span>STEP 2</span><b>Prepare</b><p>Median imputation, StandardScaler, one-hot governorate, month from date. All inside the pipeline.</p></div>
@@ -628,7 +652,11 @@ const AR = {
 "Median imputation, StandardScaler, one-hot governorate, month from date. All inside the pipeline.":"تعويض المفقود بالوسيط، StandardScaler، ترميز One-Hot للمحافظة، واستخراج الشهر من التاريخ. كلها داخل الـPipeline.",
 "Logistic Regression, KNN, Random Forest and XGBoost, scored on F1 and accuracy.":"Logistic Regression وKNN وRandom Forest وXGBoost، مقيّمة بـF1 والدقة.",
 "Refit the best model on all data and score the 100 test rows.":"إعادة تدريب أفضل نموذج على كل البيانات والتنبؤ بسجلات الاختبار المئة.",
-"Cleaning log":"سجل التنظيف","How the decision is made":"كيف يُتخذ القرار",
+"Cleaning log":"سجل التنظيف","Upload":"رفع ملف","Upload your own data":"ارفع بياناتك",
+"Drop a CSV with the same columns as the hackathon files. It is cleaned the same way as the training data, scored in your browser, and if it has a Dust_Storm column you get accuracy and F1.":"ارفع ملف CSV بنفس أعمدة ملفات الهاكاثون. يُنظَّف بنفس طريقة بيانات التدريب ويُقيَّم داخل متصفحك، وإذا احتوى على عمود Dust_Storm تظهر الدقة وF1.",
+"Choose a CSV file":"اختر ملف CSV","or drag it here":"أو اسحبه هنا","Run the 6,000-row stress test":"شغّل اختبار الضغط (6,000 سجل)","Download stress_test_6000.csv":"تحميل stress_test_6000.csv",
+"The stress test is synthetic: real training rows with sensor noise added (PM10 ±180, wind ±7 km/h, humidity ±6 %…), 3 % missing values, impossible readings and mixed spellings. It shows how the model copes with noisy sensors; it is not new real-world data.":"اختبار الضغط بيانات مصطنعة: سجلات تدريب حقيقية أُضيف إليها تشويش الحساسات (PM10 ±180، الرياح ±7 كم/س، الرطوبة ±6%…) مع 3% قيم مفقودة وقيم مستحيلة وكتابات مختلفة. يوضح كيف يتعامل النموذج مع حساسات غير دقيقة، وليس بيانات واقعية جديدة.",
+"rows scored":"سجل تم التنبؤ به","accuracy":"الدقة","F1-score":"F1","impossible readings fixed":"قراءة مستحيلة عولجت","Download predictions CSV":"تحميل ملف التوقعات","How the decision is made":"كيف يُتخذ القرار",
 "The forest has 400 decision trees. Each one looks at the readings and casts its own vote. The final answer is the average of all 400 votes.":"يتكون النموذج من 400 شجرة قرار. كل شجرة تقرأ القيم وتعطي صوتها، والنتيجة النهائية هي متوسط أصوات الأشجار الـ400.",
 "trees vote storm":"شجرة تصوّت للعاصفة","trees vote stable":"شجرة تصوّت للاستقرار",
 "Each square is one tree. Darker means that tree is more certain. Click a square to follow that tree's questions.":"كل مربع يمثل شجرة واحدة، واللون الأغمق يعني ثقة أعلى. اضغط على أي مربع لتتبع أسئلة تلك الشجرة.","Anbar":"الأنبار","Baghdad":"بغداد","Basra":"البصرة","Dhi Qar":"ذي قار","Nineveh":"نينوى",
@@ -677,6 +705,46 @@ new MutationObserver(ms=>{ if(LANG!=="ar") return; for(const m of ms){ if(m.type
   .observe(document.body,{subtree:true,childList:true,characterData:true});
 document.getElementById("langBtn").onclick=()=>setLang(LANG==="ar"?"en":"ar");
 window._langReady=()=>setLang(LANG);
+</script>
+<script>
+// ---- upload & score ----
+const AR_GOV={"بغداد":"Baghdad","نينوى":"Nineveh","الأنبار":"Anbar","البصرة":"Basra","ذي قار":"Dhi Qar"};
+const VALID={Temperature_C:[-10,60],Humidity_Pct:[0,100],Wind_Speed_kmh:[0,150],Pressure_hPa:[950,1050],NDVI_Index:[0,1],PM10_ug_m3:[0,3000]};
+function cleanGov(s){s=String(s||"").trim(); if(AR_GOV[s]) return AR_GOV[s]; return s.replace(/_/g," ").toLowerCase().split(/\s+/).map(w=>w[0]?w[0].toUpperCase()+w.slice(1):"").join(" ");}
+function scoreCSV(text,name){
+  const out=document.getElementById("upOut");
+  const lines=text.trim().split(/\r?\n/); const head=lines[0].split(",").map(s=>s.trim());
+  const need=["Governorate","Temperature_C","Humidity_Pct","Wind_Speed_kmh","Pressure_hPa","NDVI_Index","PM10_ug_m3"];
+  const miss=need.filter(c=>!head.includes(c)); if(miss.length){out.innerHTML=`<p class="note" style="color:var(--dust)">Missing columns: ${miss.join(", ")}</p>`;return;}
+  const ix=Object.fromEntries(head.map((c,i)=>[c,i])), hasY=head.includes("Dust_Storm");
+  let fixed=0, tp=0,tn=0,fp=0,fn=0; const rows=[];
+  for(const ln of lines.slice(1)){ if(!ln.trim()) continue; const c=ln.split(",");
+    const v={}; for(const k of Object.keys(VALID)){ let x=parseFloat(c[ix[k]]); if(!isNaN(x)&&(x<VALID[k][0]||x>VALID[k][1])){x=NaN;fixed++;} v[k]=x; }
+    const d=ix.Date!==undefined?new Date(c[ix.Date]):null; v.Month=d&&!isNaN(d)?d.getMonth()+1:NaN;
+    const gov=cleanGov(c[ix.Governorate]); const p=predict(v,gov), y=p>=.5?1:0;
+    const id=ix.Record_ID!==undefined?c[ix.Record_ID]:rows.length+1; rows.push([id,gov,p,y]);
+    if(hasY){const t=parseInt(c[ix.Dust_Storm]); if(t===1&&y===1)tp++; else if(t===0&&y===0)tn++; else if(t===0)fp++; else fn++;}
+  }
+  const n=rows.length, storms=rows.filter(r=>r[3]).length;
+  const kp=[[n.toLocaleString(),"rows scored"],[storms.toLocaleString(),"predicted dust storm"],[(n-storms).toLocaleString(),"predicted stable"],[fixed,"impossible readings fixed"]];
+  if(hasY){const acc=(tp+tn)/n, f1=2*tp/(2*tp+fp+fn); kp.splice(1,0,[(acc*100).toFixed(1)+"%","accuracy"],[f1.toFixed(3),"F1-score"]);}
+  window._upRows=rows;
+  out.innerHTML=`<p class="note" style="margin-top:18px">File: <code>${name}</code></p>
+    <div class="kpis" style="grid-template-columns:repeat(${kp.length},1fr)">${kp.map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("")}</div>
+    ${hasY?`<p class="note">Confusion: ${tn} true stable · ${tp} true storm · ${fp} false alarms · ${fn} missed storms</p>`:""}
+    <div style="margin-top:14px"><button class="btn-dark" id="dl">Download predictions CSV</button></div>
+    <div class="up-prev"><table><tr><th>Record_ID</th><th>Governorate</th><th>Probability</th><th>Dust_Storm</th></tr>
+    ${rows.slice(0,50).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${(r[2]*100).toFixed(1)}%</td><td><span class="pill ${r[3]?"s":"c"}">${r[3]?"1 · storm":"0 · stable"}</span></td></tr>`).join("")}</table></div>`;
+  document.getElementById("dl").onclick=()=>{const csv="Record_ID,Dust_Storm\n"+rows.map(r=>r[0]+","+r[3]).join("\n");
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="predictions_"+name;a.click();};
+}
+(function(){const f=document.getElementById("file"),d=document.getElementById("drop");
+  const read=file=>{const r=new FileReader();r.onload=()=>scoreCSV(r.result,file.name);r.readAsText(file);};
+  f.onchange=()=>f.files[0]&&read(f.files[0]);
+  d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("over")});d.addEventListener("dragleave",()=>d.classList.remove("over"));
+  d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("over");e.dataTransfer.files[0]&&read(e.dataTransfer.files[0]);});
+  document.getElementById("useStress").onclick=e=>{e.target.textContent="Scoring 6,000 rows…";fetch("stress_test_6000.csv").then(r=>r.text()).then(t=>{scoreCSV(t,"stress_test_6000.csv");e.target.textContent="Run the 6,000-row stress test";});};
+})();
 </script>
 </body>
 
