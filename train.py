@@ -171,6 +171,9 @@ export = {
     "eda": {"by_gov": eda.reset_index().to_dict(orient="records"),
             "by_month": by_month.to_dict(),
             "scatter": scatter},
+    "test_preds": [[r.Record_ID, r.Governorate, r.Date, round(float(p), 3), int(p >= 0.5),
+                    None if pd.isna(r.PM10_ug_m3) else float(r.PM10_ug_m3)]
+                   for r, p in zip(test.itertuples(), final.predict_proba(test[FEATURES])[:, 1])],
     "submission_counts": sub["Dust_Storm"].value_counts().sort_index().to_dict(),
 }
 with open("model.json", "w") as f:

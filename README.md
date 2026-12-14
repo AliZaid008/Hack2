@@ -24,7 +24,7 @@ Validation is an 80/20 stratified split, plus 5-fold cross-validation on all cle
 | `dust_storm_prediction.ipynb` | Full notebook with outputs: cleaning, EDA, modelling, submission |
 | `train.py` | Same pipeline as a plain script (`python train.py`) |
 | `submission_track1.csv` | Final predictions for the test set (`Record_ID`, `Dust_Storm`); `predictions.csv` is the same file |
-| `index.html` + `model.json` | Interactive page (bonus); the Random Forest runs in JavaScript |
+| `index.html` + `model.json` | Interactive page (bonus): live predictor with a per-reading explanation, governorate risk map, model comparison with confusion matrix, searchable table of the 100 test predictions |
 | `iraq_dust_train.csv`, `iraq_dust_test.csv` | Original data |
 
 ## Cleaning
