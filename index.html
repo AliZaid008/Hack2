@@ -151,6 +151,18 @@
   #top{position:relative;padding:48px 24px 36px;isolation:isolate}
   .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
   #dust{position:absolute;inset:0;width:100%;height:100%}
+  .contours{position:absolute;inset:-5%;width:110%;height:110%;animation:sway 40s ease-in-out infinite alternate}
+  @keyframes sway{to{transform:translate(-40px,20px) rotate(1deg)}}
+  .contours path{stroke-dasharray:6 10;animation:flow 30s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-400}}
+  .winds{position:absolute;inset:0;opacity:0;transition:opacity .8s}
+  body.on-top .winds{opacity:1}
+  .winds i{position:absolute;left:-30%;height:1px;width:28%;background:linear-gradient(90deg,transparent,rgba(180,86,47,.35),transparent);animation:wind 9s linear infinite}
+  .winds i:nth-child(1){top:18%;animation-delay:0s}.winds i:nth-child(2){top:31%;animation-delay:2.5s;width:20%}
+  .winds i:nth-child(3){top:47%;animation-delay:5s}.winds i:nth-child(4){top:62%;animation-delay:1.2s;width:34%}
+  .winds i:nth-child(5){top:76%;animation-delay:6.8s;width:18%}.winds i:nth-child(6){top:88%;animation-delay:3.7s}
+  @keyframes wind{to{left:120%}}
+  body.on-top .blob{opacity:.45}
   .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.32}
   .b1{width:520px;height:520px;background:#e7c4b1;top:-120px;right:-80px;animation:drift1 26s ease-in-out infinite alternate}
   .b2{width:460px;height:460px;background:#c7dcda;bottom:-140px;left:-100px;animation:drift2 32s ease-in-out infinite alternate}
@@ -226,6 +238,21 @@
   #upOut .kpis{margin-top:22px}
   .up-prev{max-height:300px;overflow:auto;margin-top:14px}
   @media(max-width:800px){.up-row{grid-template-columns:1fr}}
+  .map-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .map-tabs button{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+  .map-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .map-grid{display:grid;grid-template-columns:2.2fr 1fr;gap:14px}
+  .map-side h4{margin:0 0 14px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+  .rk{display:grid;grid-template-columns:22px 70px 1fr 50px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer;transition:background .2s}
+  .rk:hover{background:rgba(47,111,115,.06)}
+  .rk-n{color:var(--muted);font-size:12px}.rk b{text-align:right}
+  .rk-bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.rk-bar i{display:block;height:100%;border-radius:99px;animation:barin .8s ease both}
+  @keyframes barin{from{width:0!important}}
+  .legend{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:12px;color:var(--muted)}
+  .legend i{width:26px;height:8px;border-radius:2px}.legend span{margin:0 6px}
+  .pulse-ring{animation:pring 2.2s ease-in-out infinite}
+  @keyframes pring{0%,100%{stroke-opacity:1;stroke-width:2}50%{stroke-opacity:.3;stroke-width:9}}
+  @media(max-width:800px){.map-grid{grid-template-columns:1fr}}
   /* hover + press feedback */
   a,button,select,.presets button,.card,.step{-webkit-tap-highlight-color:transparent}
   button,.btn-main,.btn-ghost,.presets button,.page-next a{position:relative;overflow:hidden;transition:transform .18s ease,background .2s,border-color .2s,color .2s}
@@ -269,7 +296,7 @@
   <div class="brand"><i></i>Terra</div>
   <div><a href="#top">Overview</a><a href="#tests-sec">Test results</a><a href="#predict">Predict</a><a href="#upload">Upload</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#method">Method</a><button id="langBtn" class="lang">العربية</button></div>
 </div></nav>
-<div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><canvas id="dust"></canvas></div>
+<div class="bg" aria-hidden="true"><div class="winds"><i></i><i></i><i></i><i></i><i></i><i></i></div><svg class="contours" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#b4562f" stroke-opacity=".09" stroke-width="1.2"><path d="M-50 620 C 200 540, 380 700, 620 600 S 1000 480, 1260 560"/><path d="M-50 660 C 220 580, 400 740, 640 640 S 1020 520, 1260 600"/><path d="M-50 700 C 240 620, 420 780, 660 680 S 1040 560, 1260 640"/><path d="M-50 180 C 260 120, 420 260, 700 170 S 1050 90, 1260 150" stroke="#2f6f73"/><path d="M-50 220 C 280 160, 440 300, 720 210 S 1070 130, 1260 190" stroke="#2f6f73"/></g></svg><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><canvas id="dust"></canvas></div>
 <header class="hero wrap page" id="top">
   <div class="tag">Track 1 · Environment &amp; Climate Sustainability</div>
   <div class="hero-grid">
@@ -356,12 +383,19 @@
 </section>
 
 <section class="band" id="map-sec" data-page><div class="wrap">
-<div class="sec-head reveal"><div class="num">04</div><div><h2>Where the dust hits hardest</h2><p class="sub">Circle size and colour follow the share of storm days in the training data. Click a governorate for details.</p></div></div>
-  <div class="card reveal"><div id="map"></div></div>
+<div class="sec-head reveal"><div class="num">04</div><div><h2>Where the dust hits hardest</h2><p class="sub">Switch between four views, click a governorate for details, or click a row in the ranking to fly to it.</p></div></div>
+  <div class="map-tabs" id="mapTabs">
+    <button data-m="storm" class="on">Storm rate</button><button data-m="pm10">Median PM10</button><button data-m="ndvi">Vegetation (NDVI)</button><button data-m="test">Test predictions</button>
+  </div>
+  <div class="map-grid">
+    <div class="card reveal"><div id="map"></div><div class="legend" id="mapLegend"></div></div>
+    <div class="card reveal map-side"><h4 id="rankTitle">Ranking</h4><div id="rank"></div>
+      <p class="note" id="mapNote"></p></div>
+  </div>
 </div></section>
 
 <section class="wrap" id="data" data-page>
-<div class="sec-head reveal"><div class="num">05</div><div><h2>What the data says</h2><p class="sub">Five hundred clean records, eight views. Low vegetation, strong wind and high PM10 go hand in hand with storm days.</p></div></div>
+<div class="sec-head reveal"><div class="num">05</div><div><h2>What the data says</h2><p class="sub">Five hundred clean records, twelve views. Low vegetation, strong wind and high PM10 go hand in hand with storm days.</p></div></div>
   <div class="grid2 reveal">
     <div class="card"><canvas id="cGov" height="230"></canvas></div>
     <div class="card"><canvas id="cImp" height="230"></canvas></div>
@@ -371,6 +405,10 @@
     <div class="card"><canvas id="cProfile" height="230"></canvas></div>
     <div class="card"><canvas id="cClean" height="230"></canvas></div>
     <div class="card"><canvas id="cTest" height="230"></canvas></div>
+    <div class="card"><canvas id="cGovMix" height="230"></canvas></div>
+    <div class="card"><canvas id="cRadar" height="230"></canvas></div>
+    <div class="card"><canvas id="cProb" height="230"></canvas></div>
+    <div class="card"><canvas id="cModels" height="230"></canvas></div>
   </div>
 </section>
 
@@ -480,17 +518,39 @@ function showPath(ti){
   [...document.querySelectorAll("#forest i")].forEach((c,i)=>c.classList.toggle("sel",i===ti));
 }
 const COORDS = {Anbar:[33.4,42.0],Baghdad:[33.31,44.36],Basra:[30.51,47.78],"Dhi Qar":[31.05,46.26],Nineveh:[36.34,43.13]};
+let _layer=null, _metric="storm";
+const METRICS={
+  storm:{t:"Storm rate",note:"Share of training days with a dust storm. Dhi Qar and Anbar sit on the open desert and almost always have dust when conditions line up.",v:g=>g.storms,f:v=>(v*100).toFixed(0)+"%",max:1,hi:true},
+  pm10:{t:"Median PM10 (µg/m³)",note:"Typical dust concentration. Above about 300 µg/m³ the model leans strongly toward a storm.",v:g=>g.pm10,f:v=>Math.round(v),max:850,hi:true},
+  ndvi:{t:"Median NDVI",note:"Vegetation cover. Nineveh is the greenest and has the fewest storm days; Anbar is the most bare.",v:g=>g.ndvi,f:v=>v.toFixed(2),max:.4,hi:false},
+  test:{t:"Test rows predicted storm",note:"Share of the 100 test rows in each governorate that the model flagged as a dust storm.",v:g=>{const r=M.test_preds.filter(x=>x[1]===g.Governorate);return r.length?r.filter(x=>x[4]).length/r.length:0},f:v=>(v*100).toFixed(0)+"%",max:1,hi:true}};
+function colFor(k){const s=["#2f6f73","#7fa9a0","#d9b89a","#c98d6a","#b4562f","#8f3f1f"];return s[Math.min(5,Math.floor(k*6))];}
 function drawMap(){
-  const map = L.map("map",{scrollWheelZoom:false}).setView([33.2,44],6); window._map=map;
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {attribution:"&copy; OpenStreetMap contributors",maxZoom:10}).addTo(map);
+  const map = L.map("map",{scrollWheelZoom:false,zoomControl:true}).setView([33.2,44],6); window._map=map;
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"&copy; OpenStreetMap contributors",maxZoom:10}).addTo(map);
   map.fitBounds(Object.values(COORDS),{padding:[70,70]});
-  M.eda.by_gov.forEach(g=>{
-    const r=g.storms, col = r>.7?"#8f3f1f":r>.5?DUST:r>.3?"#c98d6a":LEAF;
-    L.circleMarker(COORDS[g.Governorate],{radius:12+r*28,color:col,fillColor:col,fillOpacity:.45,weight:2})
-      .addTo(map).bindPopup(`<b>${g.Governorate}</b><br>Storm days: ${(r*100).toFixed(0)}%<br>Median PM10: ${g.pm10} µg/m³<br>Median NDVI: ${g.ndvi}<br>Records: ${g.n}`)
-      .bindTooltip(`${g.Governorate} · ${(r*100).toFixed(0)}%`,{permanent:true,direction:"top",offset:[0,-10]});
+  document.querySelectorAll("#mapTabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#mapTabs button").forEach(x=>x.classList.toggle("on",x===b));_metric=b.dataset.m;paintMap();});
+  paintMap();
+}
+function paintMap(){
+  const m=METRICS[_metric], map=window._map; if(_layer) map.removeLayer(_layer); _layer=L.layerGroup().addTo(map);
+  const data=M.eda.by_gov.map(g=>({g,v:m.v(g)}));
+  data.forEach(({g,v},i)=>{
+    const k=Math.min(v/m.max,1), risk=m.hi?k:1-k, col=colFor(risk);
+    const c=L.circleMarker(COORDS[g.Governorate],{radius:4,color:col,fillColor:col,fillOpacity:.5,weight:2,className:risk>.75?"pulse-ring":""}).addTo(_layer)
+      .bindPopup(`<b>${g.Governorate}</b><br>Storm days: ${(g.storms*100).toFixed(0)}%<br>Median PM10: ${g.pm10} µg/m³<br>Median NDVI: ${g.ndvi}<br>Training records: ${g.n}`)
+      .bindTooltip(`${g.Governorate} · ${m.f(v)}`,{permanent:true,direction:"top",offset:[0,-12]});
+    const target=12+k*30; let r=4; const t0=performance.now()+i*90;
+    (function grow(t){const q=Math.max(0,Math.min((t-t0)/700,1));c.setRadius(4+(target-4)*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(grow);})(performance.now());
   });
+  const sorted=[...data].sort((a,b)=>m.hi?b.v-a.v:a.v-b.v);
+  document.getElementById("rankTitle").textContent=m.t;
+  document.getElementById("rank").innerHTML=sorted.map(({g,v},i)=>{const k=Math.min(v/m.max,1),risk=m.hi?k:1-k;
+    return `<div class="rk" data-g="${g.Governorate}"><span class="rk-n">${i+1}</span><span class="rk-name">${g.Governorate}</span><span class="rk-bar"><i style="width:${k*100}%;background:${colFor(risk)}"></i></span><b>${m.f(v)}</b></div>`}).join("");
+  document.querySelectorAll(".rk").forEach(el=>el.onclick=()=>window._map.flyTo(COORDS[el.dataset.g],8,{duration:.8}));
+  document.getElementById("mapNote").textContent=m.note;
+  document.getElementById("mapLegend").innerHTML=`<span>${m.hi?"lower":"more green"}</span>${[0,1,2,3,4,5].map(i=>`<i style="background:${colFor(i/6+.01)}"></i>`).join("")}<span>${m.hi?"higher risk":"bare land"}</span>`;
+  setTimeout(()=>window._map.invalidateSize(),50);
 }
 function drawTests(){
   const q=document.getElementById("q").value.trim().toUpperCase(),
@@ -586,6 +646,23 @@ fetch("model.json?v=4").then(r=>r.json()).then(m=>{
     {label:"Predicted stable",data:tg.map(t=>t[0]),backgroundColor:LEAF,borderRadius:4},
     {label:"Predicted storm",data:tg.map(t=>t[1]),backgroundColor:DUST,borderRadius:4}]},
     options:{plugins:{title:{display:true,text:"Test set: what the model predicted (100 rows)"}},scales:{x:{stacked:true},y:{stacked:true}}}});
+  const bg2=m.eda.by_gov;
+  mkChart(cGovMix,{type:"bar",data:{labels:bg2.map(d=>d.Governorate),datasets:[
+    {type:"bar",label:"Median PM10",data:bg2.map(d=>d.pm10),backgroundColor:DUST+"cc",borderRadius:4,yAxisID:"y"},
+    {type:"line",label:"Median NDVI",data:bg2.map(d=>d.ndvi),borderColor:LEAF,backgroundColor:LEAF,tension:.3,pointRadius:5,yAxisID:"y1"}]},
+    options:{plugins:{title:{display:true,text:"Dust vs vegetation by governorate"}},scales:{y:{beginAtZero:true,title:{display:true,text:"PM10"}},y1:{position:"right",beginAtZero:true,grid:{display:false},title:{display:true,text:"NDVI"}}}}});
+  const rk=Object.keys(m.profile), mxp=rk.map(k=>Math.max(...m.profile[k]));
+  mkChart(cRadar,{type:"radar",data:{labels:rk.map(nice),datasets:[
+    {label:"Stable day",data:rk.map((k,i)=>m.profile[k][0]/mxp[i]*100),borderColor:LEAF,backgroundColor:LEAF+"33",pointRadius:3},
+    {label:"Storm day",data:rk.map((k,i)=>m.profile[k][1]/mxp[i]*100),borderColor:DUST,backgroundColor:DUST+"33",pointRadius:3}]},
+    options:{plugins:{title:{display:true,text:"The shape of a storm day"}},scales:{r:{beginAtZero:true,max:100,ticks:{display:false}}}}});
+  const bins=Array(10).fill(0); m.test_preds.forEach(r=>bins[Math.min(9,Math.floor(r[3]*10))]++);
+  mkChart(cProb,{type:"bar",data:{labels:bins.map((_,i)=>i*10+"–"+(i*10+10)+"%"),datasets:[{label:"Test rows",data:bins,backgroundColor:bins.map((_,i)=>i>=5?DUST:LEAF),borderRadius:4}]},
+    options:{plugins:{title:{display:true,text:"How sure is the model? (test set probabilities)"},legend:{display:false}},scales:{x:{ticks:{font:{size:10}}}}}});
+  mkChart(cModels,{type:"bar",data:{labels:m.results.map(r=>r.model),datasets:[
+    {label:"Accuracy",data:m.results.map(r=>r.accuracy),backgroundColor:"#b8c2c8",borderRadius:4},
+    {label:"CV F1",data:m.results.map(r=>r.cv_f1),backgroundColor:m.results.map(r=>r.model===m.best?DUST:LEAF),borderRadius:4}]},
+    options:{plugins:{title:{display:true,text:"Model comparison"}},scales:{y:{min:.9,max:1}}}});
   const mo = m.eda.by_month;
   mkChart(cMonth,{type:"line",data:{labels:["J","F","M","A","M","J","J","A","S","O","N","D"],datasets:[{data:Object.keys(mo).sort((a,b)=>a-b).map(k=>mo[k]*100),borderColor:DUST,backgroundColor:DUST+"22",fill:true,tension:.35}]},
     options:{plugins:{title:{display:true,text:"Storm rate by month (%)"},legend:{display:false}},scales:{y:{beginAtZero:true,max:100}}}});
@@ -604,10 +681,11 @@ pages.forEach((p,i)=>{ if(i<pages.length-1){ const nx=pages[i+1], label=links.fi
 function show(){
   const id=(location.hash||"#top").slice(1); const target=document.getElementById(id)?.classList.contains("page")?id:"top";
   pages.forEach(p=>p.classList.toggle("active",p.id===target));
+  document.body.classList.toggle("on-top",target==="top");
   links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+target));
   document.querySelectorAll(".reveal").forEach(e=>e.classList.add("in"));
   scrollTo(0,0); requestAnimationFrame(()=>scrollTo(0,0)); setTimeout(()=>scrollTo(0,0),30);
-  if(window._map) setTimeout(()=>{_map.invalidateSize();_map.fitBounds(Object.values(COORDS),{padding:[70,70]});},60);
+  if(window._map&&target==="map-sec") setTimeout(()=>{_map.invalidateSize();_map.fitBounds(Object.values(COORDS),{padding:[70,70]});paintMap();},60);
 }
 addEventListener("hashchange",show); show();
 </script>
@@ -621,7 +699,7 @@ function countUp(els){els.forEach(el=>{const raw=el.dataset.v,num=parseFloat(raw
   function size(){const r=c.getBoundingClientRect();W=c.width=r.width*devicePixelRatio;H=c.height=r.height*devicePixelRatio;
     P=Array.from({length:Math.round(r.width/14)},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.6+.4)*devicePixelRatio,v:(Math.random()*.35+.08)*devicePixelRatio,a:Math.random()*.45+.12,w:Math.random()*Math.PI*2}));}
   function draw(){x.clearRect(0,0,W,H);for(const p of P){p.x+=p.v;p.w+=.01;p.y+=Math.sin(p.w)*.25;if(p.x>W+5){p.x=-5;p.y=Math.random()*H;}
-    x.fillStyle=`rgba(180,86,47,${p.a*.55})`;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();}
+    x.fillStyle=`rgba(180,86,47,${p.a*(document.body.classList.contains("on-top")?.8:.45)})`;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();}
     if(!reduce&&!document.hidden)requestAnimationFrame(draw);else setTimeout(()=>requestAnimationFrame(draw),500);}
   size();addEventListener("resize",size);draw();})();
 // ripple on press
@@ -653,8 +731,8 @@ const AR = {
 "Why this prediction?":"لماذا هذا التنبؤ؟",
 "Bars compare the model's confidence with each reading as entered versus a typical (median) value. Rust pushes toward a storm, teal toward calm.":"تقارن الأشرطة ثقة النموذج بكل قراءة كما أدخلتها مقابل قيمتها المعتادة (الوسيط). الأحمر يدفع نحو العاصفة والأخضر المزرق نحو الاستقرار.",
 "Temperature":"درجة الحرارة","Humidity":"الرطوبة","Wind speed":"سرعة الرياح","Pressure":"الضغط الجوي","PM10":"PM10",
-"Where the dust hits hardest":"أين يضرب الغبار بقوة","Circle size and colour follow the share of storm days in the training data. Click a governorate for details.":"حجم الدائرة ولونها يعكسان نسبة أيام العواصف في بيانات التدريب. اضغط على المحافظة لعرض التفاصيل.",
-"What the data says":"ماذا تقول البيانات","Five hundred clean records, eight views. Low vegetation, strong wind and high PM10 go hand in hand with storm days.":"خمسمئة سجل نظيف وثماني رسوم. قلة الغطاء النباتي وقوة الرياح وارتفاع PM10 تترافق مع أيام العواصف.",
+"Where the dust hits hardest":"أين يضرب الغبار بقوة","Switch between four views, click a governorate for details, or click a row in the ranking to fly to it.":"حجم الدائرة ولونها يعكسان نسبة أيام العواصف في بيانات التدريب. اضغط على المحافظة لعرض التفاصيل.",
+"What the data says":"ماذا تقول البيانات","Five hundred clean records, twelve views. Low vegetation, strong wind and high PM10 go hand in hand with storm days.":"خمسمئة سجل نظيف وثماني رسوم. قلة الغطاء النباتي وقوة الرياح وارتفاع PM10 تترافق مع أيام العواصف.",
 "Four models, one choice":"أربعة نماذج واختيار واحد","80/20 stratified validation split plus 5-fold cross-validated F1. Preprocessing is fitted inside each fold, so nothing leaks.":"تقسيم 80/20 مع الحفاظ على نسب الفئات، إضافة إلى F1 بالتحقق المتقاطع (5 طيات). المعالجة المسبقة تُدرَّب داخل كل طية لمنع تسرب البيانات.",
 "Confusion matrix of the selected model on the validation split (100 rows):":"مصفوفة الالتباس للنموذج المختار على بيانات التحقق (100 سجل):",
 "Method":"المنهجية","From messy CSV to a working forecast in four steps.":"من ملف CSV غير منظم إلى تنبؤ يعمل في أربع خطوات.",
@@ -663,7 +741,9 @@ const AR = {
 "Median imputation, StandardScaler, one-hot governorate, month from date. All inside the pipeline.":"تعويض المفقود بالوسيط، StandardScaler، ترميز One-Hot للمحافظة، واستخراج الشهر من التاريخ. كلها داخل الـPipeline.",
 "Logistic Regression, KNN, Random Forest and XGBoost, scored on F1 and accuracy.":"Logistic Regression وKNN وRandom Forest وXGBoost، مقيّمة بـF1 والدقة.",
 "Refit the best model on all data and score the 100 test rows.":"إعادة تدريب أفضل نموذج على كل البيانات والتنبؤ بسجلات الاختبار المئة.",
-"Cleaning log":"سجل التنظيف","Upload":"رفع ملف","Upload your own data":"ارفع بياناتك",
+"Cleaning log":"سجل التنظيف","Dust vs vegetation by governorate":"الغبار مقابل الغطاء النباتي حسب المحافظة","The shape of a storm day":"شكل يوم العاصفة",
+"How sure is the model? (test set probabilities)":"ما مدى ثقة النموذج؟ (احتمالات بيانات الاختبار)","Model comparison":"مقارنة النماذج","Median PM10":"وسيط PM10","Median NDVI":"وسيط NDVI","Test rows":"سجلات الاختبار","CV F1":"F1 بالتحقق المتقاطع",
+"Storm rate":"نسبة العواصف","Vegetation (NDVI)":"الغطاء النباتي (NDVI)","Test predictions":"توقعات الاختبار","Ranking":"الترتيب","Upload":"رفع ملف","Upload your own data":"ارفع بياناتك",
 "Drop a CSV with the same columns as the hackathon files. It is cleaned the same way as the training data, scored in your browser, and if it has a Dust_Storm column you get accuracy and F1.":"ارفع ملف CSV بنفس أعمدة ملفات الهاكاثون. يُنظَّف بنفس طريقة بيانات التدريب ويُقيَّم داخل متصفحك، وإذا احتوى على عمود Dust_Storm تظهر الدقة وF1.",
 "Choose a CSV file":"اختر ملف CSV","or drag it here":"أو اسحبه هنا","Run the 6,000-row stress test":"شغّل اختبار الضغط (6,000 سجل)","Download stress_test_6000.csv":"تحميل stress_test_6000.csv",
 "The stress test is synthetic: real training rows with sensor noise added (PM10 ±180, wind ±7 km/h, humidity ±6 %…), 3 % missing values, impossible readings and mixed spellings. It shows how the model copes with noisy sensors; it is not new real-world data.":"اختبار الضغط بيانات مصطنعة: سجلات تدريب حقيقية أُضيف إليها تشويش الحساسات (PM10 ±180، الرياح ±7 كم/س، الرطوبة ±6%…) مع 3% قيم مفقودة وقيم مستحيلة وكتابات مختلفة. يوضح كيف يتعامل النموذج مع حساسات غير دقيقة، وليس بيانات واقعية جديدة.",
