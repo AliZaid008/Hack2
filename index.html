@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terra — Dust Storm Prediction in Iraq</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="vendor/chart.umd.js?v=3"></script>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <script src="vendor/leaflet/leaflet.js"></script>
@@ -171,6 +171,21 @@
   @keyframes cardin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   .wrow i{transition:width .35s ease}
   #tests tr{transition:background .2s}#tests tr:hover td{background:rgba(47,111,115,.06)}
+  .lang{margin-left:22px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+  .lang:hover{border-color:var(--ink)}
+  [dir=rtl] body,[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h4,[dir=rtl] button,[dir=rtl] select,[dir=rtl] input{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
+  [dir=rtl] nav.top a{margin-left:0;margin-right:22px}[dir=rtl] .lang{margin-left:0;margin-right:22px}
+  [dir=rtl] .hero-side{border-left:0;border-right:1px solid var(--line);padding-left:0;padding-right:28px}
+  [dir=rtl] .kpi+.kpi{border-left:0;border-right:1px solid var(--line);padding-left:0;padding-right:18px}
+  [dir=rtl] .kpi{padding-right:0}
+  [dir=rtl] th,[dir=rtl] td{text-align:right}
+  [dir=rtl] label output{float:left}
+  [dir=rtl] .page-next{justify-content:flex-start}
+  [dir=rtl] .tag,[dir=rtl] .num,[dir=rtl] th,[dir=rtl] .why h4,[dir=rtl] .overview-extra h4{letter-spacing:0}
+  [dir=rtl] h1,[dir=rtl] h2{letter-spacing:0;line-height:1.25}
+  [dir=rtl] .why .wrow{direction:rtl}
+  [dir=rtl] .wtrack{direction:ltr}
+  [dir=rtl] #map{direction:ltr}
   /* hover + press feedback */
   a,button,select,.presets button,.card,.step{-webkit-tap-highlight-color:transparent}
   button,.btn-main,.btn-ghost,.presets button,.page-next a{position:relative;overflow:hidden;transition:transform .18s ease,background .2s,border-color .2s,color .2s}
@@ -212,7 +227,7 @@
 <body>
 <nav class="top"><div class="wrap">
   <div class="brand"><i></i>Terra</div>
-  <div><a href="#top">Overview</a><a href="#tests-sec">Test results</a><a href="#predict">Predict</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#method">Method</a></div>
+  <div><a href="#top">Overview</a><a href="#tests-sec">Test results</a><a href="#predict">Predict</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#method">Method</a><button id="langBtn" class="lang">العربية</button></div>
 </div></nav>
 <header class="hero wrap page" id="top">
   <canvas id="dust"></canvas>
@@ -336,7 +351,7 @@ const PRESETS = {
   anbar:{gov:"Anbar",Temperature_C:46,Humidity_Pct:12,Wind_Speed_kmh:34,Pressure_hPa:1004,NDVI_Index:.05,PM10_ug_m3:900,Month:7},
   windy:{gov:"Basra",Temperature_C:41,Humidity_Pct:28,Wind_Speed_kmh:38,Pressure_hPa:1003,NDVI_Index:.18,PM10_ug_m3:520,Month:6},
 };
-let M;
+let M; window._charts=[]; function mkChart(el,cfg){const c=new Chart(el,cfg); _charts.push(c); return c;}
 if (window.Chart) { Chart.defaults.font.family = "Inter, sans-serif"; Chart.defaults.maintainAspectRatio = false; Chart.defaults.color = "#66707a"; }
 const DUST="#b4562f", LEAF="#2f6f73";
 
@@ -452,38 +467,39 @@ fetch("model.json?v=3").then(r=>r.json()).then(m=>{
   ].map(s=>`<li>${s}</li>`).join("");
 
   const byGov = m.eda.by_gov;
-  new Chart(cGov,{type:"bar",data:{labels:byGov.map(d=>d.Governorate),datasets:[{label:"Share of days with a dust storm",data:byGov.map(d=>d.storms*100),backgroundColor:DUST,borderRadius:6}]},
+  mkChart(cGov,{type:"bar",data:{labels:byGov.map(d=>d.Governorate),datasets:[{label:"Share of days with a dust storm",data:byGov.map(d=>d.storms*100),backgroundColor:DUST,borderRadius:6}]},
     options:{plugins:{title:{display:true,text:"Storm rate by governorate (%)"},legend:{display:false}},scales:{y:{beginAtZero:true,max:100}}}});
   const imp = Object.entries(m.importances).sort((a,b)=>b[1]-a[1]).slice(0,7);
-  new Chart(cImp,{type:"bar",data:{labels:imp.map(d=>d[0].replace("_ug_m3","").replace("_"," ")),datasets:[{data:imp.map(d=>d[1]),backgroundColor:LEAF,borderRadius:6}]},
+  mkChart(cImp,{type:"bar",data:{labels:imp.map(d=>d[0].replace("_ug_m3","").replace("_"," ")),datasets:[{data:imp.map(d=>d[1]),backgroundColor:LEAF,borderRadius:6}]},
     options:{indexAxis:"y",plugins:{title:{display:true,text:"What the forest relies on (feature importance)"},legend:{display:false}}}});
   const sc = m.eda.scatter;
-  new Chart(cScatter,{type:"scatter",data:{datasets:[
+  mkChart(cScatter,{type:"scatter",data:{datasets:[
     {label:"Stable",data:sc.filter(d=>d[2]==0).map(d=>({x:d[0],y:d[1]})),backgroundColor:LEAF+"aa",pointRadius:3},
     {label:"Dust storm",data:sc.filter(d=>d[2]==1).map(d=>({x:d[0],y:d[1]})),backgroundColor:DUST+"aa",pointRadius:3}]},
     options:{plugins:{title:{display:true,text:"Less vegetation, more dust"}},scales:{x:{title:{display:true,text:"NDVI"}},y:{title:{display:true,text:"PM10 µg/m³"}}}}});
   const H=m.pm10_hist;
-  new Chart(cHist,{type:"bar",data:{labels:H.edges.slice(0,-1).map(e=>e+"–"+(e+100)),datasets:[
+  mkChart(cHist,{type:"bar",data:{labels:H.edges.slice(0,-1).map(e=>e+"–"+(e+100)),datasets:[
     {label:"Stable",data:H.stable,backgroundColor:LEAF,borderRadius:4},{label:"Dust storm",data:H.storm,backgroundColor:DUST,borderRadius:4}]},
     options:{plugins:{title:{display:true,text:"PM10 distribution: the clearest split (µg/m³)"}},scales:{x:{stacked:true,ticks:{maxRotation:45,font:{size:10}}},y:{stacked:true}}}});
   const pf=m.profile, pk=Object.keys(pf), nice=k=>k.replace("_ug_m3","").replace("_Pct"," %").replace("_kmh","").replace("_hPa","").replace("_C"," °C").replace("_Index","").replace(/_/g," ");
-  new Chart(cProfile,{type:"bar",data:{labels:pk.map(nice),datasets:[
+  mkChart(cProfile,{type:"bar",data:{labels:pk.map(nice),datasets:[
     {label:"Stable day",data:pk.map(k=>100),backgroundColor:LEAF+"cc",borderRadius:4},
     {label:"Storm day",data:pk.map(k=>pf[k][1]/pf[k][0]*100),backgroundColor:DUST,borderRadius:4}]},
     options:{plugins:{title:{display:true,text:"Storm day vs stable day (median, stable = 100)"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+pf[pk[c.dataIndex]][c.datasetIndex]}}},scales:{y:{beginAtZero:true}}}});
   const cols=Object.keys(st.missing_before);
-  new Chart(cClean,{type:"bar",data:{labels:cols.map(nice),datasets:[
+  mkChart(cClean,{type:"bar",data:{labels:cols.map(nice),datasets:[
     {label:"Missing in raw file",data:cols.map(c=>st.missing_before[c]),backgroundColor:"#b8c2c8",borderRadius:4},
     {label:"Impossible values removed",data:cols.map(c=>st.outliers_set_to_nan[c]),backgroundColor:"#1c2733",borderRadius:4}]},
     options:{plugins:{title:{display:true,text:"What we had to fix, per column"}},scales:{x:{stacked:true},y:{stacked:true}}}});
   const tg=m.govs.map(g=>[m.test_preds.filter(r=>r[1]===g&&r[4]==0).length,m.test_preds.filter(r=>r[1]===g&&r[4]==1).length]);
-  new Chart(cTest,{type:"bar",data:{labels:m.govs,datasets:[
+  mkChart(cTest,{type:"bar",data:{labels:m.govs,datasets:[
     {label:"Predicted stable",data:tg.map(t=>t[0]),backgroundColor:LEAF,borderRadius:4},
     {label:"Predicted storm",data:tg.map(t=>t[1]),backgroundColor:DUST,borderRadius:4}]},
     options:{plugins:{title:{display:true,text:"Test set: what the model predicted (100 rows)"}},scales:{x:{stacked:true},y:{stacked:true}}}});
   const mo = m.eda.by_month;
-  new Chart(cMonth,{type:"line",data:{labels:["J","F","M","A","M","J","J","A","S","O","N","D"],datasets:[{data:Object.keys(mo).sort((a,b)=>a-b).map(k=>mo[k]*100),borderColor:DUST,backgroundColor:DUST+"22",fill:true,tension:.35}]},
+  mkChart(cMonth,{type:"line",data:{labels:["J","F","M","A","M","J","J","A","S","O","N","D"],datasets:[{data:Object.keys(mo).sort((a,b)=>a-b).map(k=>mo[k]*100),borderColor:DUST,backgroundColor:DUST+"22",fill:true,tension:.35}]},
     options:{plugins:{title:{display:true,text:"Storm rate by month (%)"},legend:{display:false}},scales:{y:{beginAtZero:true,max:100}}}});
+  if(window._langReady) setTimeout(_langReady,0);
 });
 </script>
 <script>
@@ -525,5 +541,85 @@ document.addEventListener("pointerdown",e=>{const el=e.target.closest("button,.b
 // result card reacts when a scenario is picked
 document.querySelectorAll(".presets button").forEach(b=>b.addEventListener("click",()=>{const c=document.getElementById("resultCard");c.classList.remove("pulse");void c.offsetWidth;c.classList.add("pulse");}));
 </script>
+<script>
+// ---- Arabic / English ----
+const AR = {
+"Overview":"نظرة عامة","Test results":"نتائج الاختبار","Predict":"التنبؤ","Map":"الخريطة","Data":"البيانات","Models":"النماذج","Method":"المنهجية",
+"Track 1 · Environment & Climate Sustainability":"المسار الأول · البيئة والاستدامة المناخية",
+"Dust storm prediction":"التنبؤ بموجات الغبار","for five Iraqi governorates":"في خمس محافظات عراقية",
+"A machine learning model that looks at temperature, humidity, wind, pressure, vegetation cover and PM10 across five Iraqi governorates, and says whether a dust storm is forming.":"نموذج تعلّم آلة يقرأ درجة الحرارة والرطوبة والرياح والضغط والغطاء النباتي وتركيز PM10 في خمس محافظات عراقية، ويتنبأ بحدوث موجة غبار.",
+"Team Terra · Data & AI Hackathon, Track 1 · College of AI, University of Baghdad.":"فريق Terra · هاكاثون البيانات والذكاء الاصطناعي، المسار الأول · كلية الذكاء الاصطناعي، جامعة بغداد.",
+"Validation F1 (Random Forest)":"F1 على بيانات التحقق (Random Forest)","Validation accuracy":"الدقة على بيانات التحقق","5-fold CV F1":"F1 بالتحقق المتقاطع (5 طيات)","clean training rows":"سجل تدريب بعد التنظيف",
+"Strongest signals":"أقوى المؤشرات","Riskiest governorates":"المحافظات الأكثر عرضة","Test set":"بيانات الاختبار",
+"Try the forecast":"جرّب التنبؤ","See test results":"شاهد نتائج الاختبار",
+"rows scored":"سجل تم التنبؤ به","predicted dust storm":"توقع عاصفة غبار","predicted stable":"توقع جو مستقر","File:":"الملف:",
+"test rows scored":"سجل اختبار","high-confidence (above 90% either way)":"توقعات بثقة أعلى من 90%",
+"Search Record_ID":"ابحث برقم السجل","All governorates":"كل المحافظات","All predictions":"كل التوقعات","Dust storm":"عاصفة غبار","Stable":"مستقر",
+"Date":"التاريخ","Governorate":"المحافظة","Probability":"الاحتمالية","Model":"النموذج","Accuracy":"الدقة","CV F1 (5-fold)":"F1 بالتحقق المتقاطع",
+"Move the readings or pick a scenario. The Random Forest runs in your browser, no server involved.":"حرّك القراءات أو اختر سيناريو جاهزاً. نموذج Random Forest يعمل داخل متصفحك مباشرة.",
+"Calm spring day":"يوم ربيعي هادئ","Dry Anbar summer":"صيف الأنبار الجاف","Windy Basra":"البصرة العاصفة",
+"Temperature (°C)":"درجة الحرارة (°م)","Humidity (%)":"الرطوبة (%)","Wind speed (km/h)":"سرعة الرياح (كم/س)","Pressure (hPa)":"الضغط الجوي (hPa)","Vegetation NDVI":"الغطاء النباتي NDVI","PM10 (µg/m³)":"PM10 (ميكروغرام/م³)","Month":"الشهر",
+"Dust storm likely":"عاصفة غبار محتملة","Stable weather":"جو مستقر","Probability of a dust storm (Dust_Storm = 1)":"احتمالية حدوث عاصفة غبار (Dust_Storm = 1)",
+"Why this prediction?":"لماذا هذا التنبؤ؟",
+"Bars compare the model's confidence with each reading as entered versus a typical (median) value. Rust pushes toward a storm, teal toward calm.":"تقارن الأشرطة ثقة النموذج بكل قراءة كما أدخلتها مقابل قيمتها المعتادة (الوسيط). الأحمر يدفع نحو العاصفة والأخضر المزرق نحو الاستقرار.",
+"Temperature":"درجة الحرارة","Humidity":"الرطوبة","Wind speed":"سرعة الرياح","Pressure":"الضغط الجوي","PM10":"PM10",
+"Where the dust hits hardest":"أين يضرب الغبار بقوة","Circle size and colour follow the share of storm days in the training data. Click a governorate for details.":"حجم الدائرة ولونها يعكسان نسبة أيام العواصف في بيانات التدريب. اضغط على المحافظة لعرض التفاصيل.",
+"What the data says":"ماذا تقول البيانات","Five hundred clean records, eight views. Low vegetation, strong wind and high PM10 go hand in hand with storm days.":"خمسمئة سجل نظيف وثماني رسوم. قلة الغطاء النباتي وقوة الرياح وارتفاع PM10 تترافق مع أيام العواصف.",
+"Four models, one choice":"أربعة نماذج واختيار واحد","80/20 stratified validation split plus 5-fold cross-validated F1. Preprocessing is fitted inside each fold, so nothing leaks.":"تقسيم 80/20 مع الحفاظ على نسب الفئات، إضافة إلى F1 بالتحقق المتقاطع (5 طيات). المعالجة المسبقة تُدرَّب داخل كل طية لمنع تسرب البيانات.",
+"Confusion matrix of the selected model on the validation split (100 rows):":"مصفوفة الالتباس للنموذج المختار على بيانات التحقق (100 سجل):",
+"Method":"المنهجية","From messy CSV to a working forecast in four steps.":"من ملف CSV غير منظم إلى تنبؤ يعمل في أربع خطوات.",
+"Clean":"التنظيف","Prepare":"التهيئة","Compare":"المقارنة","STEP 1":"الخطوة 1","STEP 2":"الخطوة 2","STEP 3":"الخطوة 3","STEP 4":"الخطوة 4",
+"Unify 24 governorate spellings, drop duplicates, turn impossible readings into missing values.":"توحيد 24 صيغة لأسماء المحافظات، حذف التكرارات، وتحويل القراءات المستحيلة إلى قيم مفقودة.",
+"Median imputation, StandardScaler, one-hot governorate, month from date. All inside the pipeline.":"تعويض المفقود بالوسيط، StandardScaler، ترميز One-Hot للمحافظة، واستخراج الشهر من التاريخ. كلها داخل الـPipeline.",
+"Logistic Regression, KNN, Random Forest and XGBoost, scored on F1 and accuracy.":"Logistic Regression وKNN وRandom Forest وXGBoost، مقيّمة بـF1 والدقة.",
+"Refit the best model on all data and score the 100 test rows.":"إعادة تدريب أفضل نموذج على كل البيانات والتنبؤ بسجلات الاختبار المئة.",
+"Cleaning log":"سجل التنظيف","Anbar":"الأنبار","Baghdad":"بغداد","Basra":"البصرة","Dhi Qar":"ذي قار","Nineveh":"نينوى",
+"Storm rate by governorate (%)":"نسبة أيام العواصف حسب المحافظة (%)","What the forest relies on (feature importance)":"أهمية الميزات في النموذج",
+"Less vegetation, more dust":"غطاء نباتي أقل، غبار أكثر","Storm rate by month (%)":"نسبة العواصف حسب الشهر (%)",
+"PM10 distribution: the clearest split (µg/m³)":"توزيع PM10: الفاصل الأوضح","Storm day vs stable day (median, stable = 100)":"يوم العاصفة مقابل اليوم المستقر (الوسيط، المستقر = 100)",
+"What we had to fix, per column":"ما تم إصلاحه في كل عمود","Test set: what the model predicted (100 rows)":"بيانات الاختبار: ما توقعه النموذج (100 سجل)",
+"Share of days with a dust storm":"نسبة أيام العواصف","Stable day":"يوم مستقر","Storm day":"يوم عاصفة","Missing in raw file":"مفقودة في الملف الأصلي","Impossible values removed":"قيم مستحيلة أزيلت","Predicted stable":"توقع مستقر","Predicted storm":"توقع عاصفة",
+"Dust storm prediction for Iraq. Data & AI Hackathon, Track 1, College of AI, University of Baghdad.":"التنبؤ بموجات الغبار في العراق. هاكاثون البيانات والذكاء الاصطناعي، المسار الأول، كلية الذكاء الاصطناعي، جامعة بغداد.",
+"Notebook, code and submission on":"الدفتر والكود وملف التسليم على"
+};
+const AR_RX = [
+  [/^Next: (.+) →$/, m=>"التالي: "+(AR[m[1]]||m[1])+" ←"],
+  [/^(\d+) rows$/, m=>m[1]+" سجل"],
+  [/^· (\d+)% storm days$/, m=>"· "+m[1]+"% أيام عواصف"],
+  [/^(\d+) · storm$/, m=>m[1]+" · عاصفة"],[/^(\d+) · stable$/, m=>m[1]+" · مستقر"],
+  [/^(.+) — selected$/, m=>m[1]+" — المختار"],
+];
+let LANG = "en"; try{ LANG = localStorage.getItem("terra-lang") || "en"; }catch(e){}
+const ORIG = new WeakMap();
+function trNode(n){
+  const raw=n.nodeValue, t=raw.trim(); if(!t) return;
+  if(LANG==="ar"){
+    let out=AR[t]; if(out===undefined) for(const [rx,f] of AR_RX){const m=t.match(rx); if(m){out=f(m);break;}}
+    if(out!==undefined && out!==t){ ORIG.set(n,raw); n.nodeValue=raw.replace(t,out); }
+  } else if(ORIG.has(n)){ n.nodeValue=ORIG.get(n); ORIG.delete(n); }
+}
+function trAll(root=document.body){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("script,style,code,.leaflet-control-attribution")?2:1});
+  let n; while(n=w.nextNode()) trNode(n);
+  document.querySelectorAll("[placeholder]").forEach(el=>{ if(!el.dataset.ph) el.dataset.ph=el.placeholder; el.placeholder = LANG==="ar" ? (AR[el.dataset.ph]||el.dataset.ph) : el.dataset.ph; });
+  (window._charts||[]).forEach(c=>{
+    const o=c.options.plugins.title; if(o){ o._en=o._en||o.text; o.text = LANG==="ar"?(AR[o._en]||o._en):o._en; }
+    c.data.datasets.forEach(d=>{ d._en=d._en||d.label; if(d._en) d.label = LANG==="ar"?(AR[d._en]||d._en):d._en; });
+    if(c.config.type==="bar" && c.data.labels && c.data.labels.every(l=>typeof l==="string")){ c.data._en=c.data._en||[...c.data.labels]; c.data.labels = LANG==="ar"?c.data._en.map(l=>AR[l]||l):c.data._en; }
+    c.update("none");
+  });
+}
+function setLang(l){
+  LANG=l; try{localStorage.setItem("terra-lang",l);}catch(e){}
+  document.documentElement.lang=l; document.documentElement.dir = l==="ar"?"rtl":"ltr";
+  document.getElementById("langBtn").textContent = l==="ar"?"English":"العربية";
+  trAll();
+}
+new MutationObserver(ms=>{ if(LANG!=="ar") return; for(const m of ms){ if(m.type==="characterData") trNode(m.target); else m.addedNodes.forEach(n=>n.nodeType===3?trNode(n):n.nodeType===1&&trAll(n)); } })
+  .observe(document.body,{subtree:true,childList:true,characterData:true});
+document.getElementById("langBtn").onclick=()=>setLang(LANG==="ar"?"en":"ar");
+window._langReady=()=>setLang(LANG);
+</script>
 </body>
+
 </html>
