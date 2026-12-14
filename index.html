@@ -182,13 +182,28 @@
   @keyframes cardin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   .wrow i{transition:width .35s ease}
   #tests tr{transition:background .2s}#tests tr:hover td{background:rgba(47,111,115,.06)}
-  /* cursor */
-  .cur-dot,.cur-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%)}
-  .cur-dot{width:6px;height:6px;background:#b4562f;transform:none}
-  .cur-ring{width:30px;height:30px;border:1.5px solid rgba(180,86,47,.55);transition:width .25s,height .25s,background .25s,border-color .25s}
-  .cur-ring.big{width:52px;height:52px;background:rgba(180,86,47,.08);border-color:rgba(180,86,47,.8)}
-  @media (hover:none),(pointer:coarse){.cur-dot,.cur-ring{display:none}}
-  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero-line span{transform:none}.cur-ring{display:none}}
+  /* hover + press feedback */
+  a,button,select,.presets button,.card,.step{-webkit-tap-highlight-color:transparent}
+  button,.btn-main,.btn-ghost,.presets button,.page-next a{position:relative;overflow:hidden;transition:transform .18s ease,background .2s,border-color .2s,color .2s}
+  button:active,.btn-main:active,.btn-ghost:active,.page-next a:active{transform:scale(.96)}
+  .presets button:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+  nav.top a{position:relative}
+  nav.top a:after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:var(--dust);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+  nav.top a:hover:after{transform:scaleX(1)}
+  nav.top a.on:after{display:none}
+  .page-next a{transition:letter-spacing .3s ease,transform .18s}
+  .page-next a:hover{letter-spacing:.02em}
+  input[type=range]{transition:filter .2s}
+  input[type=range]:hover{filter:brightness(1.08)}
+  input[type=range]::-webkit-slider-thumb{transition:transform .15s}
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.35)}
+  select:focus,input:focus{outline:none;border-color:var(--leaf);box-shadow:0 0 0 3px rgba(47,111,115,.15)}
+  .kpi{transition:transform .3s ease}.kpi:hover{transform:translateY(-2px)}
+  .ripple{position:absolute;border-radius:50%;transform:scale(0);background:currentColor;opacity:.18;pointer-events:none;animation:rip .55s ease-out forwards}
+  @keyframes rip{to{transform:scale(2.6);opacity:0}}
+  .card.pulse{animation:pulse .45s ease}
+  @keyframes pulse{0%{transform:scale(1)}40%{transform:scale(.985)}100%{transform:scale(1)}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero-line span{transform:none}}
 </style>
 </head>
 <body>
@@ -500,13 +515,15 @@ function countUp(els){els.forEach(el=>{const raw=el.dataset.v,num=parseFloat(raw
     x.fillStyle=`rgba(217,160,120,${p.a})`;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();}
     if(!reduce&&document.getElementById("top").classList.contains("active"))requestAnimationFrame(draw);else setTimeout(()=>requestAnimationFrame(draw),400);}
   size();addEventListener("resize",size);draw();})();
-// cursor
-(function(){if(matchMedia("(pointer:coarse)").matches)return;const d=document.createElement("div"),r=document.createElement("div");d.className="cur-dot";r.className="cur-ring";document.body.append(d,r);
-  let mx=-100,my=-100,rx=-100,ry=-100;addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;d.style.transform=`translate(${mx-3}px,${my-3}px)`;});
-  (function loop(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;r.style.left=rx+"px";r.style.top=ry+"px";requestAnimationFrame(loop);})();
   d.style.left=d.style.top="0";
   document.addEventListener("mouseover",e=>r.classList.toggle("big",!!e.target.closest("a,button,select,input,.leaflet-interactive")));
   document.addEventListener("mouseleave",()=>{d.style.opacity=r.style.opacity=0});document.addEventListener("mouseenter",()=>{d.style.opacity=r.style.opacity=1});})();
+// ripple on press
+document.addEventListener("pointerdown",e=>{const el=e.target.closest("button,.btn-main,.btn-ghost,.page-next a");if(!el||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const r=el.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement("span");sp.className="ripple";
+  sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;el.appendChild(sp);setTimeout(()=>sp.remove(),600);});
+// result card reacts when a scenario is picked
+document.querySelectorAll(".presets button").forEach(b=>b.addEventListener("click",()=>{const c=document.getElementById("resultCard");c.classList.remove("pulse");void c.offsetWidth;c.classList.add("pulse");}));
 </script>
 </body>
 </html>
