@@ -145,6 +145,50 @@
   .overview-extra .card h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
   .overview-extra ol{margin:0;padding-left:18px;font-size:14px}.overview-extra li{margin:4px 0}
   @media(max-width:800px){.overview-extra{grid-template-columns:1fr}}
+
+  /* ---- cinematic overview ---- */
+  #top{position:relative;color:#e8ecef;background:#16202b;box-shadow:0 0 0 100vmax #16202b;clip-path:inset(0 -100vmax);padding:72px 0 56px;isolation:isolate}
+  #dust{position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none}
+  #top:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;
+    background:radial-gradient(60% 70% at 78% 30%,rgba(180,86,47,.28),transparent 70%),radial-gradient(50% 60% at 10% 90%,rgba(47,111,115,.25),transparent 70%)}
+  #top .tag{color:#d98a64}
+  #top h1{color:#fff;font-size:clamp(38px,4.4vw,62px)}
+  #top .hero-grid{grid-template-columns:1.8fr 1fr}
+  #top .hero-side{color:#a9b4be;border-color:rgba(255,255,255,.14)}
+  #top .kpis{border-color:rgba(255,255,255,.16)}
+  #top .kpi+.kpi{border-color:rgba(255,255,255,.12)}
+  #top .kpi b{color:#fff}#top .kpi span{color:#a9b4be}
+  #top .overview-extra .card{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);color:#e8ecef;backdrop-filter:blur(6px);transition:transform .35s ease,border-color .35s ease}
+  #top .overview-extra .card:hover{transform:translateY(-3px);border-color:rgba(217,138,100,.5)}
+  #top .overview-extra h4,#top .overview-extra span{color:#93a0ab!important}
+  #top .btn-main{background:#fff;color:#16202b!important;transition:transform .25s}#top .btn-main:hover,#top .btn-ghost:hover{transform:translateY(-2px)}#top .btn-ghost{transition:transform .25s}
+  #top .btn-ghost{border-color:rgba(255,255,255,.4)!important;color:#fff!important}
+  #top .page-next a{color:#fff}
+  .hero-line{display:block;overflow:hidden}
+  .hero-line span{display:inline-block;transform:translateY(105%);animation:rise 1s cubic-bezier(.2,.7,.1,1) forwards}
+  .hero-line:nth-child(2) span{animation-delay:.12s}
+  @keyframes rise{to{transform:none}}
+  .fade-in{opacity:0;animation:fadein .9s ease forwards}
+  @keyframes fadein{to{opacity:1}}
+  /* subtle motion everywhere */
+  .card{transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+  .grid2 .card:hover,.step:hover{transform:translateY(-2px);box-shadow:0 14px 30px -22px rgba(22,32,43,.45)}
+  .step{transition:transform .3s ease,box-shadow .3s ease}
+  .page.active .card,.page.active .step{animation:cardin .6s ease both}
+  .page.active .grid2 .card:nth-child(2),.page.active .step:nth-child(2){animation-delay:.06s}
+  .page.active .grid2 .card:nth-child(3),.page.active .step:nth-child(3){animation-delay:.12s}
+  .page.active .grid2 .card:nth-child(4),.page.active .step:nth-child(4){animation-delay:.18s}
+  .page.active .grid2 .card:nth-child(n+5){animation-delay:.24s}
+  @keyframes cardin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .wrow i{transition:width .35s ease}
+  #tests tr{transition:background .2s}#tests tr:hover td{background:rgba(47,111,115,.06)}
+  /* cursor */
+  .cur-dot,.cur-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;transform:translate(-50%,-50%)}
+  .cur-dot{width:6px;height:6px;background:#b4562f;transform:none}
+  .cur-ring{width:30px;height:30px;border:1.5px solid rgba(180,86,47,.55);transition:width .25s,height .25s,background .25s,border-color .25s}
+  .cur-ring.big{width:52px;height:52px;background:rgba(180,86,47,.08);border-color:rgba(180,86,47,.8)}
+  @media (hover:none),(pointer:coarse){.cur-dot,.cur-ring{display:none}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero-line span{transform:none}.cur-ring{display:none}}
 </style>
 </head>
 <body>
@@ -153,10 +197,11 @@
   <div><a href="#top">Overview</a><a href="#tests-sec">Test results</a><a href="#predict">Predict</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#method">Method</a></div>
 </div></nav>
 <header class="hero wrap page" id="top">
+  <canvas id="dust"></canvas>
   <div class="tag">Track 1 · Environment &amp; Climate Sustainability</div>
   <div class="hero-grid">
-    <h1>Dust storm prediction<br>for five Iraqi governorates</h1>
-    <div class="hero-side">
+    <h1><span class="hero-line"><span>Dust storm prediction</span></span><span class="hero-line"><span>for five Iraqi governorates</span></span></h1>
+    <div class="hero-side fade-in" style="animation-delay:.4s">
       <p>A machine learning model that looks at temperature, humidity, wind, pressure, vegetation cover and PM10 across five Iraqi governorates, and says whether a dust storm is forming.</p>
       <p>Team Terra · Data &amp; AI Hackathon, Track 1 · College of AI, University of Baghdad.</p>
     </div>
@@ -168,8 +213,8 @@
     <div class="card"><h4>Test set</h4><ol id="ovTest" style="list-style:none;padding:0"></ol></div>
   </div>
   <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap">
-    <a href="#predict" style="background:var(--ink);color:#fff;padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:500">Try the forecast</a>
-    <a href="#tests-sec" style="border:1px solid var(--ink);color:var(--ink);padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:500">See test results</a>
+    <a class="btn-main" href="#predict" style="padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:500">Try the forecast</a>
+    <a class="btn-ghost" href="#tests-sec" style="border:1px solid var(--ink);color:var(--ink);padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:500">See test results</a>
   </div>
 </header>
 
@@ -347,7 +392,8 @@ fetch("model.json?v=3").then(r=>r.json()).then(m=>{
     [(best.accuracy*100).toFixed(1)+"%","Validation accuracy"],
     [best.cv_f1.toFixed(3),"5-fold CV F1"],
     [st.rows_clean,"clean training rows"],
-  ].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+  ].map(([b,s])=>`<div class="kpi"><b data-v="${b}">${b}</b><span>${s}</span></div>`).join("");
+  countUp(document.querySelectorAll("#kpis b"));
 
   const gs=document.getElementById("gov");
   m.govs.forEach(g=>gs.add(new Option(g,g))); gs.onchange=update;
@@ -440,6 +486,27 @@ function show(){
   if(window._map) setTimeout(()=>{_map.invalidateSize();_map.fitBounds(Object.values(COORDS),{padding:[70,70]});},60);
 }
 addEventListener("hashchange",show); show();
+</script>
+<script>
+function countUp(els){els.forEach(el=>{const raw=el.dataset.v,num=parseFloat(raw),suf=raw.replace(/[0-9.]/g,""),dec=(raw.split(".")[1]||"").replace(/[^0-9]/g,"").length;
+  if(isNaN(num)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const t0=performance.now(),d=1300;
+  (function f(t){const k=Math.min((t-t0)/d,1),e=1-Math.pow(1-k,3);el.textContent=(num*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(f);})(t0);});}
+// drifting dust in the hero
+(function(){const c=document.getElementById("dust");if(!c)return;const x=c.getContext("2d");let W,H,P=[];
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){const r=c.getBoundingClientRect();W=c.width=r.width*devicePixelRatio;H=c.height=r.height*devicePixelRatio;
+    P=Array.from({length:Math.round(r.width/9)},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.6+.4)*devicePixelRatio,v:(Math.random()*.35+.08)*devicePixelRatio,a:Math.random()*.45+.12,w:Math.random()*Math.PI*2}));}
+  function draw(){x.clearRect(0,0,W,H);for(const p of P){p.x+=p.v;p.w+=.01;p.y+=Math.sin(p.w)*.25;if(p.x>W+5){p.x=-5;p.y=Math.random()*H;}
+    x.fillStyle=`rgba(217,160,120,${p.a})`;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();}
+    if(!reduce&&document.getElementById("top").classList.contains("active"))requestAnimationFrame(draw);else setTimeout(()=>requestAnimationFrame(draw),400);}
+  size();addEventListener("resize",size);draw();})();
+// cursor
+(function(){if(matchMedia("(pointer:coarse)").matches)return;const d=document.createElement("div"),r=document.createElement("div");d.className="cur-dot";r.className="cur-ring";document.body.append(d,r);
+  let mx=-100,my=-100,rx=-100,ry=-100;addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;d.style.transform=`translate(${mx-3}px,${my-3}px)`;});
+  (function loop(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;r.style.left=rx+"px";r.style.top=ry+"px";requestAnimationFrame(loop);})();
+  d.style.left=d.style.top="0";
+  document.addEventListener("mouseover",e=>r.classList.toggle("big",!!e.target.closest("a,button,select,input,.leaflet-interactive")));
+  document.addEventListener("mouseleave",()=>{d.style.opacity=r.style.opacity=0});document.addEventListener("mouseenter",()=>{d.style.opacity=r.style.opacity=1});})();
 </script>
 </body>
 </html>
