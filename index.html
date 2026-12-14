@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canopy — Dust Storm Prediction in Iraq</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{--sand:#f4efe6;--paper:#fbf8f2;--ink:#2a2620;--muted:#7a7166;--line:#e3dccf;
+        --dust:#c0803a;--dust-soft:#f1dfc6;--leaf:#4f7a4a;--leaf-soft:#dfe9d8;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--sand);color:var(--ink);line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{padding:72px 0 40px}
+  .tag{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dust);font-weight:600}
+  h1{font-family:Fraunces,serif;font-size:clamp(36px,6vw,64px);line-height:1.05;margin:14px 0 18px;font-weight:700}
+  h2{font-family:Fraunces,serif;font-size:30px;margin:0 0 6px;font-weight:600}
+  .lead{font-size:18px;color:var(--muted);max-width:640px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px}
+  .kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .kpi b{display:block;font-family:Fraunces,serif;font-size:32px;font-weight:600}
+  .kpi span{font-size:13px;color:var(--muted)}
+  section{padding:44px 0;border-top:1px solid var(--line)}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .pred{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+  label output{float:right;color:var(--ink);font-weight:600}
+  input[type=range]{width:100%;accent-color:var(--dust)}
+  select{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .presets button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .presets button:hover{border-color:var(--dust)}
+  .result{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;transition:background .3s}
+  .result .pct{font-family:Fraunces,serif;font-size:72px;font-weight:700;line-height:1}
+  .result .verdict{font-size:20px;font-weight:600;margin-top:10px}
+  .meter{width:100%;height:10px;border-radius:99px;background:var(--line);margin:22px 0 8px;overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--dust);transition:width .3s}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+  tr.best td{background:var(--leaf-soft);font-weight:600}
+  ul.clean{margin:0;padding-left:18px}
+  ul.clean li{margin:6px 0}
+  footer{padding:36px 0 60px;color:var(--muted);font-size:14px}
+  .note{font-size:13px;color:var(--muted);margin-top:12px}
+  @media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}.grid2,.pred{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="tag">Track 1 · Environment &amp; Climate · Team Canopy</div>
+  <h1>Will the dust come tomorrow?</h1>
+  <p class="lead">A classifier that reads temperature, humidity, wind, pressure, vegetation (NDVI) and PM10 for five Iraqi governorates and predicts whether a dust storm is forming.</p>
+  <div class="kpis" id="kpis"></div>
+</header>
+
+<section class="wrap" id="try">
+  <h2>Try the model</h2>
+  <p class="sub">Move the readings and the Random Forest runs right here in your browser.</p>
+  <div class="pred">
+    <div class="card">
+      <div class="presets">
+        <button data-p="calm">Calm spring day</button>
+        <button data-p="anbar">Dry Anbar summer</button>
+        <button data-p="windy">Windy Basra</button>
+      </div>
+      <label>Governorate</label>
+      <select id="gov"></select>
+      <div id="sliders"></div>
+    </div>
+    <div class="card result" id="resultCard">
+      <div class="pct" id="pct">–</div>
+      <div class="meter"><i id="bar" style="width:0"></i></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="note">Probability of a dust storm (Dust_Storm = 1)</div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Models compared</h2>
+  <p class="sub">80/20 stratified validation split plus 5-fold cross-validated F1. Preprocessing is fitted inside each fold.</p>
+  <div class="card"><table id="models"></table></div>
+</section>
+
+<section class="wrap">
+  <h2>What the data says</h2>
+  <p class="sub">After cleaning: 500 unique records.</p>
+  <div class="grid2">
+    <div class="card"><canvas id="cGov" height="230"></canvas></div>
+    <div class="card"><canvas id="cImp" height="230"></canvas></div>
+    <div class="card"><canvas id="cScatter" height="230"></canvas></div>
+    <div class="card"><canvas id="cMonth" height="230"></canvas></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>How the data was cleaned</h2>
+  <div class="card"><ul class="clean" id="cleanList"></ul></div>
+</section>
+
+<footer class="wrap">Data &amp; AI Hackathon — Track 1, College of AI, University of Baghdad · Code and notebook on <a href="https://github.com/AliZaid008/Hack2">GitHub</a></footer>
+
+<script>
+const FIELDS = [
+  {k:"Temperature_C", n:"Temperature (°C)", min:-5, max:55, step:.1},
+  {k:"Humidity_Pct", n:"Humidity (%)", min:5, max:60, step:.1},
+  {k:"Wind_Speed_kmh", n:"Wind speed (km/h)", min:0, max:60, step:.1},
+  {k:"Pressure_hPa", n:"Pressure (hPa)", min:990, max:1025, step:.1},
+  {k:"NDVI_Index", n:"Vegetation NDVI", min:0, max:.55, step:.005},
+  {k:"PM10_ug_m3", n:"PM10 (µg/m³)", min:30, max:1200, step:1},
+  {k:"Month", n:"Month", min:1, max:12, step:1},
+];
+const PRESETS = {
+  calm:{gov:"Nineveh",Temperature_C:24,Humidity_Pct:38,Wind_Speed_kmh:12,Pressure_hPa:1011,NDVI_Index:.42,PM10_ug_m3:110,Month:3},
+  anbar:{gov:"Anbar",Temperature_C:46,Humidity_Pct:12,Wind_Speed_kmh:34,Pressure_hPa:1004,NDVI_Index:.05,PM10_ug_m3:900,Month:7},
+  windy:{gov:"Basra",Temperature_C:41,Humidity_Pct:28,Wind_Speed_kmh:38,Pressure_hPa:1003,NDVI_Index:.18,PM10_ug_m3:520,Month:6},
+};
+let M;
+Chart.defaults.font.family = "Inter, sans-serif";
+Chart.defaults.color = "#7a7166";
+const DUST="#c0803a", LEAF="#4f7a4a";
+
+function predict(vals, gov){
+  const x = M.num_features.map((k,i)=>((isNaN(vals[k])?M.medians[i]:vals[k]) - M.mean[i]) / M.scale[i]);
+  M.govs.forEach(g=>x.push(g===gov?1:0));
+  let s=0;
+  for(const t of M.trees){
+    let n=0;
+    while(t.l[n]!==-1) n = x[t.f[n]] <= t.t[n] ? t.l[n] : t.r[n];
+    s += t.v[n];
+  }
+  return s / M.trees.length;
+}
+
+function update(){
+  const vals={};
+  FIELDS.forEach(f=>{const v=+document.getElementById(f.k).value; vals[f.k]=v;
+    document.getElementById(f.k+"_o").textContent = f.k==="Month" ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][v-1] : v;});
+  const p = predict(vals, document.getElementById("gov").value);
+  document.getElementById("pct").textContent = Math.round(p*100)+"%";
+  document.getElementById("bar").style.width = (p*100)+"%";
+  const card = document.getElementById("resultCard");
+  const storm = p>=.5;
+  document.getElementById("verdict").textContent = storm ? "Dust storm likely" : "Stable weather";
+  document.getElementById("verdict").style.color = storm ? DUST : LEAF;
+  card.style.background = storm ? "#f7e8d3" : "#e7efe1";
+}
+
+function applyPreset(p){
+  const P=PRESETS[p]; document.getElementById("gov").value=P.gov;
+  FIELDS.forEach(f=>document.getElementById(f.k).value=P[f.k]); update();
+}
+
+fetch("model.json").then(r=>r.json()).then(m=>{
+  M=m;
+  const best = m.results.find(r=>r.model===m.best);
+  const st = m.stats;
+  document.getElementById("kpis").innerHTML = [
+    [best.f1.toFixed(3),"Validation F1 ("+m.best+")"],
+    [(best.accuracy*100).toFixed(1)+"%","Validation accuracy"],
+    [best.cv_f1.toFixed(3),"5-fold CV F1"],
+    [st.rows_clean,"clean training rows"],
+  ].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+
+  const gs=document.getElementById("gov");
+  m.govs.forEach(g=>gs.add(new Option(g,g))); gs.onchange=update;
+  document.getElementById("sliders").innerHTML = FIELDS.map(f=>
+    `<label>${f.n}<output id="${f.k}_o"></output></label><input type="range" id="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}">`).join("");
+  FIELDS.forEach(f=>document.getElementById(f.k).oninput=update);
+  document.querySelectorAll(".presets button").forEach(b=>b.onclick=()=>applyPreset(b.dataset.p));
+  applyPreset("windy");
+
+  document.getElementById("models").innerHTML =
+    "<tr><th>Model</th><th>Accuracy</th><th>F1</th><th>CV F1 (5-fold)</th></tr>" +
+    m.results.map(r=>`<tr class="${r.model===m.best?'best':''}"><td>${r.model}${r.model===m.best?' — selected':''}</td><td>${(r.accuracy*100).toFixed(1)}%</td><td>${r.f1.toFixed(3)}</td><td>${r.cv_f1.toFixed(3)}</td></tr>`).join("");
+
+  const out = st.outliers_set_to_nan, miss = st.missing_before;
+  const sum = o=>Object.values(o).reduce((a,b)=>a+b,0);
+  document.getElementById("cleanList").innerHTML = [
+    `Governorate names came in <b>${st.gov_spellings_before}</b> spellings (Arabic script, CAPS, lowercase, trailing spaces, <code>Dhi_Qar</code>); mapped to <b>5</b>.`,
+    `<b>${st.duplicates_removed}</b> duplicate rows removed (${st.rows_raw} → ${st.rows_clean}).`,
+    `<b>${sum(out)}</b> impossible readings set to missing: temperatures of 145–210 °C and −45 °C, humidity above 100 % or below 0, wind of 480–620 km/h.`,
+    `<b>${sum(miss)}</b> missing values originally; all gaps filled with the training-fold median.`,
+    `Governorate one-hot encoded, numeric features standardised (StandardScaler), month extracted from the date. Record_ID is not used as a feature.`,
+  ].map(s=>`<li>${s}</li>`).join("");
+
+  const byGov = m.eda.by_gov;
+  new Chart(cGov,{type:"bar",data:{labels:byGov.map(d=>d.Governorate),datasets:[{label:"Share of days with a dust storm",data:byGov.map(d=>d.storms*100),backgroundColor:DUST,borderRadius:6}]},
+    options:{plugins:{title:{display:true,text:"Storm rate by governorate (%)"},legend:{display:false}},scales:{y:{beginAtZero:true,max:100}}}});
+  const imp = Object.entries(m.importances).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  new Chart(cImp,{type:"bar",data:{labels:imp.map(d=>d[0].replace("_ug_m3","").replace("_"," ")),datasets:[{data:imp.map(d=>d[1]),backgroundColor:LEAF,borderRadius:6}]},
+    options:{indexAxis:"y",plugins:{title:{display:true,text:"What the forest relies on (feature importance)"},legend:{display:false}}}});
+  const sc = m.eda.scatter;
+  new Chart(cScatter,{type:"scatter",data:{datasets:[
+    {label:"Stable",data:sc.filter(d=>d[2]==0).map(d=>({x:d[0],y:d[1]})),backgroundColor:LEAF+"aa",pointRadius:3},
+    {label:"Dust storm",data:sc.filter(d=>d[2]==1).map(d=>({x:d[0],y:d[1]})),backgroundColor:DUST+"aa",pointRadius:3}]},
+    options:{plugins:{title:{display:true,text:"Less vegetation, more dust"}},scales:{x:{title:{display:true,text:"NDVI"}},y:{title:{display:true,text:"PM10 µg/m³"}}}}});
+  const mo = m.eda.by_month;
+  new Chart(cMonth,{type:"line",data:{labels:["J","F","M","A","M","J","J","A","S","O","N","D"],datasets:[{data:Object.keys(mo).sort((a,b)=>a-b).map(k=>mo[k]*100),borderColor:DUST,backgroundColor:DUST+"22",fill:true,tension:.35}]},
+    options:{plugins:{title:{display:true,text:"Storm rate by month (%)"},legend:{display:false}},scales:{y:{beginAtZero:true,max:100}}}});
+});
+</script>
+</body>
+</html>
