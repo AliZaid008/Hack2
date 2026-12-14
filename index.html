@@ -150,7 +150,7 @@
 <body>
 <nav class="top"><div class="wrap">
   <div class="brand"><i></i>Terra</div>
-  <div><a href="#top">Overview</a><a href="#predict">Predict</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#tests-sec">Test results</a><a href="#method">Method</a></div>
+  <div><a href="#top">Overview</a><a href="#tests-sec">Test results</a><a href="#predict">Predict</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#method">Method</a></div>
 </div></nav>
 <header class="hero wrap page" id="top">
   <div class="tag">Track 1 · Environment &amp; Climate Sustainability</div>
@@ -173,8 +173,22 @@
   </div>
 </header>
 
+<section class="band" id="tests-sec" data-page><div class="wrap">
+<div class="sec-head reveal"><div class="num">01</div><div><h2>Test results</h2><p class="sub">The 100 rows of <code>iraq_dust_test.csv</code>, exactly as written to <code>submission_track1.csv</code>.</p></div></div>
+  <div class="card">
+    <div class="kpis" id="testkpis" style="margin:0 0 24px"></div>
+    <div class="filters">
+      <input id="q" placeholder="Search Record_ID">
+      <select id="fg"><option value="">All governorates</option></select>
+      <select id="fp"><option value="">All predictions</option><option value="1">Dust storm</option><option value="0">Stable</option></select>
+      <span class="note" id="tcount" style="margin:auto 0"></span>
+    </div>
+    <div class="tablewrap"><table id="tests"></table></div>
+  </div>
+</div></section>
+
 <section class="wrap" id="predict" data-page><span id="try"></span>
-<div class="sec-head reveal"><div class="num">01</div><div><h2>Try the forecast</h2><p class="sub">Move the readings or pick a scenario. The Random Forest runs in your browser, no server involved.</p></div></div>
+<div class="sec-head reveal"><div class="num">02</div><div><h2>Try the forecast</h2><p class="sub">Move the readings or pick a scenario. The Random Forest runs in your browser, no server involved.</p></div></div>
   <div class="pred reveal">
     <div class="card">
       <div class="presets">
@@ -198,12 +212,12 @@
 </section>
 
 <section class="band" id="map-sec" data-page><div class="wrap">
-<div class="sec-head reveal"><div class="num">02</div><div><h2>Where the dust hits hardest</h2><p class="sub">Circle size and colour follow the share of storm days in the training data. Click a governorate for details.</p></div></div>
+<div class="sec-head reveal"><div class="num">03</div><div><h2>Where the dust hits hardest</h2><p class="sub">Circle size and colour follow the share of storm days in the training data. Click a governorate for details.</p></div></div>
   <div class="card reveal"><div id="map"></div></div>
 </div></section>
 
 <section class="wrap" id="data" data-page>
-<div class="sec-head reveal"><div class="num">03</div><div><h2>What the data says</h2><p class="sub">Five hundred clean records, eight views. Low vegetation, strong wind and high PM10 go hand in hand with storm days.</p></div></div>
+<div class="sec-head reveal"><div class="num">04</div><div><h2>What the data says</h2><p class="sub">Five hundred clean records, eight views. Low vegetation, strong wind and high PM10 go hand in hand with storm days.</p></div></div>
   <div class="grid2 reveal">
     <div class="card"><canvas id="cGov" height="230"></canvas></div>
     <div class="card"><canvas id="cImp" height="230"></canvas></div>
@@ -217,25 +231,13 @@
 </section>
 
 <section class="wrap" id="models-sec" data-page>
-<div class="sec-head reveal"><div class="num">04</div><div><h2>Four models, one choice</h2><p class="sub">80/20 stratified validation split plus 5-fold cross-validated F1. Preprocessing is fitted inside each fold, so nothing leaks.</p></div></div>
+<div class="sec-head reveal"><div class="num">05</div><div><h2>Four models, one choice</h2><p class="sub">80/20 stratified validation split plus 5-fold cross-validated F1. Preprocessing is fitted inside each fold, so nothing leaks.</p></div></div>
   <div class="card"><table id="models"></table>
     <div class="note">Confusion matrix of the selected model on the validation split (100 rows):</div>
     <div class="cm" id="cm"></div></div>
 </section>
 
-<section class="band" id="tests-sec" data-page><div class="wrap">
-<div class="sec-head reveal"><div class="num">05</div><div><h2>Test results</h2><p class="sub">The 100 rows of <code>iraq_dust_test.csv</code>, exactly as written to <code>submission_track1.csv</code>.</p></div></div>
-  <div class="card">
-    <div class="kpis" id="testkpis" style="margin:0 0 24px"></div>
-    <div class="filters">
-      <input id="q" placeholder="Search Record_ID">
-      <select id="fg"><option value="">All governorates</option></select>
-      <select id="fp"><option value="">All predictions</option><option value="1">Dust storm</option><option value="0">Stable</option></select>
-      <span class="note" id="tcount" style="margin:auto 0"></span>
-    </div>
-    <div class="tablewrap"><table id="tests"></table></div>
-  </div>
-</div></section>
+
 
 
 
