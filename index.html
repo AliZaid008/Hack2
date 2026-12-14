@@ -254,6 +254,31 @@
   .pulse-ring{animation:pring 2.2s ease-in-out infinite}
   @keyframes pring{0%,100%{stroke-opacity:1;stroke-width:2}50%{stroke-opacity:.3;stroke-width:9}}
   @media(max-width:800px){.map-grid{grid-template-columns:1fr}}
+  /* ---- map background + glass ---- */
+  #bgmap{position:absolute;inset:-6%;filter:grayscale(1) sepia(.35) contrast(.9) brightness(1.05);opacity:.5;animation:mapdrift 60s ease-in-out infinite alternate}
+  @keyframes mapdrift{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.12) translate(-2%,1.5%)}}
+  #bgmap .leaflet-control-container{display:none}
+  .bgmap-tint{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,rgba(236,238,233,.15),rgba(236,238,233,.7))}
+  .card,.step,.kpis,.map-tabs button,.presets button,.lang{background:rgba(255,255,255,.52)!important;
+    backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+    border:1px solid rgba(255,255,255,.7)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(28,39,51,.04),0 10px 30px -18px rgba(28,39,51,.35)!important}
+  .kpis{border-radius:16px;padding:0 18px;margin-top:28px}
+  .kpis .kpi:first-child{padding-left:0}
+  .card{position:relative;overflow:hidden}
+  .card:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.25));mix-blend-mode:soft-light}
+  .card:after{content:"";position:absolute;top:-60%;left:-30%;width:40%;height:220%;pointer-events:none;transform:rotate(18deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);opacity:0;transition:opacity .4s,left .9s ease}
+  .card:hover:after{opacity:1;left:110%}
+  nav.top{background:rgba(255,255,255,.45)!important;backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border-bottom:1px solid rgba(255,255,255,.6)!important}
+  .map-tabs button.on,.presets button:hover{background:var(--ink)!important;color:#fff;border-color:var(--ink)!important}
+  .result{background:rgba(255,255,255,.45)}
+  #resultCard[style*="f5e4db"]{background:rgba(245,228,219,.62)!important}
+  #resultCard[style*="e1eceb"]{background:rgba(225,236,235,.62)!important}
+  #treePath,.blob{}
+  #treePath{background:rgba(236,238,233,.6)}
+  select,.filters input,.filters select{background:rgba(255,255,255,.7)!important}
   /* hover + press feedback */
   a,button,select,.presets button,.card,.step{-webkit-tap-highlight-color:transparent}
   button,.btn-main,.btn-ghost,.presets button,.page-next a{position:relative;overflow:hidden;transition:transform .18s ease,background .2s,border-color .2s,color .2s}
@@ -297,7 +322,7 @@
   <div class="brand"><i></i>Terra</div>
   <div><a href="#top">Overview</a><a href="#tests-sec">Test results</a><a href="#predict">Predict</a><a href="#upload">Upload</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#method">Method</a><button id="langBtn" class="lang">العربية</button></div>
 </div></nav>
-<div class="bg" aria-hidden="true"><div class="winds"><i></i><i></i><i></i><i></i><i></i><i></i></div><svg class="contours" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#b4562f" stroke-opacity=".09" stroke-width="1.2"><path d="M-50 620 C 200 540, 380 700, 620 600 S 1000 480, 1260 560"/><path d="M-50 660 C 220 580, 400 740, 640 640 S 1020 520, 1260 600"/><path d="M-50 700 C 240 620, 420 780, 660 680 S 1040 560, 1260 640"/><path d="M-50 180 C 260 120, 420 260, 700 170 S 1050 90, 1260 150" stroke="#2f6f73"/><path d="M-50 220 C 280 160, 440 300, 720 210 S 1070 130, 1260 190" stroke="#2f6f73"/></g></svg><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><canvas id="dust"></canvas></div>
+<div class="bg" aria-hidden="true"><div id="bgmap"></div><div class="bgmap-tint"></div><div class="winds"><i></i><i></i><i></i><i></i><i></i><i></i></div><svg class="contours" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#b4562f" stroke-opacity=".09" stroke-width="1.2"><path d="M-50 620 C 200 540, 380 700, 620 600 S 1000 480, 1260 560"/><path d="M-50 660 C 220 580, 400 740, 640 640 S 1020 520, 1260 600"/><path d="M-50 700 C 240 620, 420 780, 660 680 S 1040 560, 1260 640"/><path d="M-50 180 C 260 120, 420 260, 700 170 S 1050 90, 1260 150" stroke="#2f6f73"/><path d="M-50 220 C 280 160, 440 300, 720 210 S 1070 130, 1260 190" stroke="#2f6f73"/></g></svg><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><canvas id="dust"></canvas></div>
 <header class="hero wrap page" id="top">
   <div class="tag">Track 1 · Environment &amp; Climate Sustainability</div>
   <div class="hero-grid">
@@ -838,6 +863,17 @@ function scoreCSV(text,name){
   d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("over")});d.addEventListener("dragleave",()=>d.classList.remove("over"));
   d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("over");e.dataTransfer.files[0]&&read(e.dataTransfer.files[0]);});
   document.getElementById("useStress").onclick=e=>{e.target.textContent="Scoring 6,000 rows…";fetch("stress_test_6000.csv").then(r=>r.text()).then(t=>{scoreCSV(t,"stress_test_6000.csv");e.target.textContent="Run the 6,000-row stress test";});};
+})();
+</script>
+<script>
+// background map of Iraq
+(function(){ if(!window.L) return;
+  const bm=L.map("bgmap",{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,zoomSnap:.25});
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:8}).addTo(bm);
+  bm.fitBounds([[29.0,38.8],[37.4,48.6]]);
+  const pts={Anbar:[33.4,42.0],Baghdad:[33.31,44.36],Basra:[30.51,47.78],"Dhi Qar":[31.05,46.26],Nineveh:[36.34,43.13]};
+  Object.values(pts).forEach(c=>L.circleMarker(c,{radius:7,color:"#b4562f",weight:1.5,fillColor:"#b4562f",fillOpacity:.5,className:"pulse-ring"}).addTo(bm));
+  addEventListener("resize",()=>bm.fitBounds([[29.0,38.8],[37.4,48.6]]));
 })();
 </script>
 </body>
