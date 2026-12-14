@@ -64,20 +64,72 @@
   .cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;font-size:13px;margin-top:16px;max-width:320px}
   .cm div{padding:10px;border-radius:8px;text-align:center}
   @media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}.grid2,.pred{grid-template-columns:1fr}}
+
+  /* ---- premium layer ---- */
+  .grid2 .card{height:340px;position:relative}
+  .grid2>*,.pred>*{min-width:0}
+  body{background:var(--sand);-webkit-font-smoothing:antialiased}
+  body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  header,section,footer,nav{position:relative;z-index:1}
+  nav.top{position:sticky;top:0;z-index:1000;background:rgba(244,239,230,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav.top .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{font-family:Fraunces,serif;font-size:22px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+  .brand i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9a464,#8a5420)}
+  nav.top a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:22px;transition:color .2s}
+  nav.top a:hover,nav.top a.on{color:var(--ink)}
+  header.hero{padding:110px 0 70px}
+  .hero-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:56px;align-items:end}
+  h1{font-size:clamp(44px,7vw,88px);letter-spacing:-.025em;line-height:.98}
+  h1 em{font-style:italic;color:var(--dust);font-weight:500}
+  .hero-side{border-left:1px solid var(--line);padding-left:28px;color:var(--muted);font-size:15px}
+  .hero-side p{margin:0 0 14px}
+  .kpis{grid-template-columns:repeat(4,1fr);gap:0;margin-top:64px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+  .kpi{background:none;border:0;border-radius:0;padding:26px 22px 24px 0}
+  .kpi+.kpi{border-left:1px solid var(--line);padding-left:22px}
+  .kpi b{font-size:44px;letter-spacing:-.02em}
+  section{padding:96px 0;border-top:0}
+  .sec-head{display:grid;grid-template-columns:120px 1fr;gap:24px;margin-bottom:36px;align-items:baseline}
+  .num{font-family:Fraunces,serif;font-size:15px;color:var(--dust);letter-spacing:.06em;border-top:1px solid var(--dust);padding-top:10px}
+  h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.015em;line-height:1.1;margin-bottom:10px}
+  .sub{font-size:17px;max-width:640px;margin:0}
+  .card{border-radius:20px;padding:28px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 18px 40px -24px rgba(80,55,25,.35)}
+  .band{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:8px}
+  .step{padding:22px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+  .step b{display:block;font-family:Fraunces,serif;font-size:20px;margin:8px 0 6px}
+  .step span{font-size:12px;letter-spacing:.1em;color:var(--dust);font-weight:600}
+  .step p{margin:0;font-size:14px;color:var(--muted)}
+  footer.dark{background:#2a2620;color:#cfc6b8;padding:56px 0;margin-top:40px}
+  footer.dark .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  footer.dark a{color:#f1dfc6}
+  footer.dark .brand{color:#fbf8f2}
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media(max-width:800px){.hero-grid,.sec-head,.steps{grid-template-columns:1fr}.hero-side{border-left:0;padding-left:0}nav.top a{display:none}.kpi+.kpi{border-left:0;padding-left:0}.kpis{grid-template-columns:1fr 1fr}.kpi{padding:18px 10px 16px 0}.kpi b{font-size:32px}.tablewrap{overflow-x:auto}}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
-<header class="wrap">
-  <div class="tag">Track 1 · Environment &amp; Climate · Team Canopy</div>
-  <h1>Will the dust come tomorrow?</h1>
-  <p class="lead">A classifier that reads temperature, humidity, wind, pressure, vegetation (NDVI) and PM10 for five Iraqi governorates and predicts whether a dust storm is forming.</p>
+<nav class="top"><div class="wrap">
+  <div class="brand"><i></i>Canopy</div>
+  <div><a href="#predict">Predict</a><a href="#map-sec">Map</a><a href="#data">Data</a><a href="#models-sec">Models</a><a href="#tests-sec">Submission</a><a href="#method">Method</a></div>
+</div></nav>
+<header class="hero wrap" id="top">
+  <div class="tag">Track 1 · Environment &amp; Climate Sustainability</div>
+  <div class="hero-grid">
+    <h1>Reading the air<br>before the <em>dust</em> arrives.</h1>
+    <div class="hero-side">
+      <p>A machine learning model that looks at temperature, humidity, wind, pressure, vegetation cover and PM10 across five Iraqi governorates, and says whether a dust storm is forming.</p>
+      <p>Built in 45 minutes for the Data &amp; AI Hackathon, College of AI, University of Baghdad.</p>
+    </div>
+  </div>
   <div class="kpis" id="kpis"></div>
 </header>
 
-<section class="wrap" id="try">
-  <h2>Try the model</h2>
-  <p class="sub">Move the readings and the Random Forest runs right here in your browser.</p>
-  <div class="pred">
+<section class="wrap" id="predict"><span id="try"></span>
+<div class="sec-head reveal"><div class="num">01</div><div><h2>Try the forecast</h2><p class="sub">Move the readings or pick a scenario. The Random Forest runs in your browser, no server involved.</p></div></div>
+  <div class="pred reveal">
     <div class="card">
       <div class="presets">
         <button data-p="calm">Calm spring day</button>
@@ -99,23 +151,34 @@
   </div>
 </section>
 
-<section class="wrap">
-  <h2>Dust risk across Iraq</h2>
-  <p class="sub">Circle size and colour follow the share of storm days in the training data. Click a governorate for details.</p>
-  <div class="card"><div id="map"></div></div>
+<section class="band" id="map-sec"><div class="wrap">
+<div class="sec-head reveal"><div class="num">02</div><div><h2>Where the dust hits hardest</h2><p class="sub">Circle size and colour follow the share of storm days in the training data. Click a governorate for details.</p></div></div>
+  <div class="card reveal"><div id="map"></div></div>
+</div></section>
+
+<section class="wrap" id="data">
+<div class="sec-head reveal"><div class="num">03</div><div><h2>What the data says</h2><p class="sub">Five hundred clean records, eight views. Low vegetation, strong wind and high PM10 go hand in hand with storm days.</p></div></div>
+  <div class="grid2 reveal">
+    <div class="card"><canvas id="cGov" height="230"></canvas></div>
+    <div class="card"><canvas id="cImp" height="230"></canvas></div>
+    <div class="card"><canvas id="cScatter" height="230"></canvas></div>
+    <div class="card"><canvas id="cMonth" height="230"></canvas></div>
+    <div class="card"><canvas id="cHist" height="230"></canvas></div>
+    <div class="card"><canvas id="cProfile" height="230"></canvas></div>
+    <div class="card"><canvas id="cClean" height="230"></canvas></div>
+    <div class="card"><canvas id="cTest" height="230"></canvas></div>
+  </div>
 </section>
 
-<section class="wrap">
-  <h2>Models compared</h2>
-  <p class="sub">80/20 stratified validation split plus 5-fold cross-validated F1. Preprocessing is fitted inside each fold.</p>
+<section class="wrap" id="models-sec">
+<div class="sec-head reveal"><div class="num">04</div><div><h2>Four models, one choice</h2><p class="sub">80/20 stratified validation split plus 5-fold cross-validated F1. Preprocessing is fitted inside each fold, so nothing leaks.</p></div></div>
   <div class="card"><table id="models"></table>
     <div class="note">Confusion matrix of the selected model on the validation split (100 rows):</div>
     <div class="cm" id="cm"></div></div>
 </section>
 
-<section class="wrap">
-  <h2>Test set predictions</h2>
-  <p class="sub">The 100 rows of <code>iraq_dust_test.csv</code> as submitted in <code>submission_track1.csv</code>.</p>
+<section class="band" id="tests-sec"><div class="wrap">
+<div class="sec-head reveal"><div class="num">05</div><div><h2>The submission</h2><p class="sub">The 100 rows of <code>iraq_dust_test.csv</code>, exactly as written to <code>submission_track1.csv</code>.</p></div></div>
   <div class="card">
     <div class="filters">
       <input id="q" placeholder="Search Record_ID">
@@ -125,25 +188,26 @@
     </div>
     <div class="tablewrap"><table id="tests"></table></div>
   </div>
-</section>
+</div></section>
 
-<section class="wrap">
-  <h2>What the data says</h2>
-  <p class="sub">After cleaning: 500 unique records.</p>
-  <div class="grid2">
-    <div class="card"><canvas id="cGov" height="230"></canvas></div>
-    <div class="card"><canvas id="cImp" height="230"></canvas></div>
-    <div class="card"><canvas id="cScatter" height="230"></canvas></div>
-    <div class="card"><canvas id="cMonth" height="230"></canvas></div>
+
+
+<section class="wrap" id="method">
+<div class="sec-head reveal"><div class="num">06</div><div><h2>Method</h2><p class="sub">From messy CSV to a working forecast in four steps.</p></div></div>
+  <div class="steps reveal">
+    <div class="step"><span>STEP 1</span><b>Clean</b><p>Unify 24 governorate spellings, drop duplicates, turn impossible readings into missing values.</p></div>
+    <div class="step"><span>STEP 2</span><b>Prepare</b><p>Median imputation, StandardScaler, one-hot governorate, month from date. All inside the pipeline.</p></div>
+    <div class="step"><span>STEP 3</span><b>Compare</b><p>Logistic Regression, KNN, Random Forest and XGBoost, scored on F1 and accuracy.</p></div>
+    <div class="step"><span>STEP 4</span><b>Predict</b><p>Refit the best model on all data and score the 100 test rows.</p></div>
   </div>
-</section>
-
-<section class="wrap">
-  <h2>How the data was cleaned</h2>
+  <h3 style="font-family:Fraunces,serif;font-weight:600;font-size:22px;margin:44px 0 14px">Cleaning log</h3>
   <div class="card"><ul class="clean" id="cleanList"></ul></div>
 </section>
 
-<footer class="wrap">Data &amp; AI Hackathon — Track 1, College of AI, University of Baghdad · Code and notebook on <a href="https://github.com/AliZaid008/Hack2">GitHub</a></footer>
+<footer class="dark"><div class="wrap">
+  <div><div class="brand"><i></i>Canopy</div><p style="margin:10px 0 0;max-width:420px">Dust storm prediction for Iraq. Data &amp; AI Hackathon, Track 1, College of AI, University of Baghdad.</p></div>
+  <div style="align-self:end">Notebook, code and submission on <a href="https://github.com/AliZaid008/Hack2">GitHub</a></div>
+</div></footer>
 
 <script>
 const FIELDS = [
@@ -162,6 +226,7 @@ const PRESETS = {
 };
 let M;
 Chart.defaults.font.family = "Inter, sans-serif";
+Chart.defaults.maintainAspectRatio = false;
 Chart.defaults.color = "#7a7166";
 const DUST="#c0803a", LEAF="#4f7a4a";
 
@@ -277,10 +342,35 @@ fetch("model.json").then(r=>r.json()).then(m=>{
     {label:"Stable",data:sc.filter(d=>d[2]==0).map(d=>({x:d[0],y:d[1]})),backgroundColor:LEAF+"aa",pointRadius:3},
     {label:"Dust storm",data:sc.filter(d=>d[2]==1).map(d=>({x:d[0],y:d[1]})),backgroundColor:DUST+"aa",pointRadius:3}]},
     options:{plugins:{title:{display:true,text:"Less vegetation, more dust"}},scales:{x:{title:{display:true,text:"NDVI"}},y:{title:{display:true,text:"PM10 µg/m³"}}}}});
+  const H=m.pm10_hist;
+  new Chart(cHist,{type:"bar",data:{labels:H.edges.slice(0,-1).map(e=>e+"–"+(e+100)),datasets:[
+    {label:"Stable",data:H.stable,backgroundColor:LEAF,borderRadius:4},{label:"Dust storm",data:H.storm,backgroundColor:DUST,borderRadius:4}]},
+    options:{plugins:{title:{display:true,text:"PM10 distribution: the clearest split (µg/m³)"}},scales:{x:{stacked:true,ticks:{maxRotation:45,font:{size:10}}},y:{stacked:true}}}});
+  const pf=m.profile, pk=Object.keys(pf), nice=k=>k.replace("_ug_m3","").replace("_Pct"," %").replace("_kmh","").replace("_hPa","").replace("_C"," °C").replace("_Index","").replace(/_/g," ");
+  new Chart(cProfile,{type:"bar",data:{labels:pk.map(nice),datasets:[
+    {label:"Stable day",data:pk.map(k=>100),backgroundColor:LEAF+"cc",borderRadius:4},
+    {label:"Storm day",data:pk.map(k=>pf[k][1]/pf[k][0]*100),backgroundColor:DUST,borderRadius:4}]},
+    options:{plugins:{title:{display:true,text:"Storm day vs stable day (median, stable = 100)"},tooltip:{callbacks:{label:c=>c.dataset.label+": "+pf[pk[c.dataIndex]][c.datasetIndex]}}},scales:{y:{beginAtZero:true}}}});
+  const cols=Object.keys(st.missing_before);
+  new Chart(cClean,{type:"bar",data:{labels:cols.map(nice),datasets:[
+    {label:"Missing in raw file",data:cols.map(c=>st.missing_before[c]),backgroundColor:"#c9b89c",borderRadius:4},
+    {label:"Impossible values removed",data:cols.map(c=>st.outliers_set_to_nan[c]),backgroundColor:"#8a5420",borderRadius:4}]},
+    options:{plugins:{title:{display:true,text:"What we had to fix, per column"}},scales:{x:{stacked:true},y:{stacked:true}}}});
+  const tg=m.govs.map(g=>[m.test_preds.filter(r=>r[1]===g&&r[4]==0).length,m.test_preds.filter(r=>r[1]===g&&r[4]==1).length]);
+  new Chart(cTest,{type:"bar",data:{labels:m.govs,datasets:[
+    {label:"Predicted stable",data:tg.map(t=>t[0]),backgroundColor:LEAF,borderRadius:4},
+    {label:"Predicted storm",data:tg.map(t=>t[1]),backgroundColor:DUST,borderRadius:4}]},
+    options:{plugins:{title:{display:true,text:"Test set: what the model predicted (100 rows)"}},scales:{x:{stacked:true},y:{stacked:true}}}});
   const mo = m.eda.by_month;
   new Chart(cMonth,{type:"line",data:{labels:["J","F","M","A","M","J","J","A","S","O","N","D"],datasets:[{data:Object.keys(mo).sort((a,b)=>a-b).map(k=>mo[k]*100),borderColor:DUST,backgroundColor:DUST+"22",fill:true,tension:.35}]},
     options:{plugins:{title:{display:true,text:"Storm rate by month (%)"},legend:{display:false}},scales:{y:{beginAtZero:true,max:100}}}});
 });
+</script>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+const links=[...document.querySelectorAll("nav.top a")];
+addEventListener("scroll",()=>{let cur="";links.forEach(a=>{const t=document.querySelector(a.getAttribute("href"));if(t&&t.getBoundingClientRect().top<120)cur=a;});links.forEach(a=>a.classList.toggle("on",a===cur));},{passive:true});
 </script>
 </body>
 </html>
